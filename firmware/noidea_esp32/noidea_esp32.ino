@@ -241,6 +241,14 @@ void loop() {
   updateValve();
   handleSerial();
 
+  // La API todavía no envía órdenes LCD: la fila 2 refleja el estado del enlace.
+  static bool shownLink = false;
+  if (linkUp != shownLink) {
+    shownLink = linkUp;
+    strlcpy(lcdRows[1], shownLink ? "Listo" : "Conectando...", sizeof(lcdRows[1]));
+    if (!valveOpen) lcdShowRow(1, lcdRows[1]);
+  }
+
   if (millis() - lastTelemetryMs >= TELEMETRY_INTERVAL_MS) {
     lastTelemetryMs = millis();
     sendTelemetry();  // ~200 ms bloqueante por el HC-SR04; aceptable (resolución de cierre)
