@@ -101,7 +101,8 @@ figure { margin: 0; min-width: 0; }
 
 <script>
 // ---------- Geometría de la escena (viewBox 1000 x 940) ----------
-const ROW = { tp: 598, tn: 614, a: 640, e: 696, f: 724, j: 780, bp: 802, bn: 818 };
+const ROW = { tp: 614, tn: 598, a: 640, e: 696, f: 724, j: 780, bp: 818, bn: 802 };
+// c cuenta desde la izquierda; el número impreso en la protoboard es 64 − c.
 const cx = c => 52 + (c - 1) * 14;
 const H = (r, c) => [cx(c), ROW[r]];
 // ESP32 DevKit V1 de 30 pines, con el USB a la izquierda: fila de arriba = columna izquierda, fila de abajo = columna derecha.
@@ -122,14 +123,14 @@ function breadboard(railHL) {
   let s = `<rect x="30" y="580" width="912" height="256" rx="8" fill="#f2efe6" stroke="#d6d1c3"/>`;
   s += `<rect x="30" y="704" width="912" height="12" fill="#e2ddcf"/>`;
   const line = (y, c) => `<line x1="48" x2="928" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/>`;
-  s += line(589, '#d93a2b') + line(623, '#2f6fe0') + line(793, '#d93a2b') + line(827, '#2f6fe0');
+  s += line(589, '#2f6fe0') + line(623, '#d93a2b') + line(793, '#2f6fe0') + line(827, '#d93a2b');
   const holes = y => { let d = ''; for (let c = 1; c <= 63; c++) d += `M${cx(c) - 2.2} ${y - 2.2}h4.4v4.4h-4.4z`; return `<path d="${d}" fill="#58554d"/>`; };
   [598, 614, 640, 654, 668, 682, 696, 724, 738, 752, 766, 780, 802, 818].forEach(y => s += holes(y));
-  for (let c = 5; c <= 60; c += 5) s += `<text x="${cx(c)}" y="633" font-size="7" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${c}</text>`;
+  for (let c = 5; c <= 60; c += 5) s += `<text x="${cx(64 - c)}" y="633" font-size="7" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${c}</text>`;
   ['a','b','c','d','e'].forEach((r, i) => s += `<text x="40" y="${643 + i * 14}" font-size="8" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${r}</text>`);
   ['f','g','h','i','j'].forEach((r, i) => s += `<text x="40" y="${727 + i * 14}" font-size="8" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${r}</text>`);
   const rl = (y, t, c) => `<text x="40" y="${y + 4}" font-size="12" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`;
-  s += rl(598, '+', '#d93a2b') + rl(614, '−', '#2f6fe0') + rl(802, '+', '#d93a2b') + rl(818, '−', '#2f6fe0');
+  s += rl(ROW.tp, '+', '#d93a2b') + rl(ROW.tn, '−', '#2f6fe0') + rl(ROW.bp, '+', '#d93a2b') + rl(ROW.bn, '−', '#2f6fe0');
   if (railHL) {
     s += `<rect x="44" y="590" width="890" height="32" rx="4" fill="none" stroke="#f0a500" stroke-width="3" stroke-dasharray="7 5"/>`;
     s += `<rect x="44" y="794" width="890" height="32" rx="4" fill="none" stroke="#f0a500" stroke-width="3" stroke-dasharray="7 5"/>`;
@@ -240,8 +241,8 @@ function resistor(x1, y1, x2, y2, len = 30) {
   <circle cx="${x1}" cy="${y1}" r="2.6" fill="#9aa3ab"/><circle cx="${x2}" cy="${y2}" r="2.6" fill="#9aa3ab"/>`;
 }
 function divider() {
-  return resistor(cx(20), ROW.a + 28, cx(24), ROW.a + 28) + resistor(cx(24), ROW.a + 42, cx(28), ROW.a + 42) + resistor(cx(28), ROW.a, cx(28), ROW.tn, 18)
-    + `<text x="${cx(24)}" y="${ROW.e + 3}" font-size="9" fill="#7a6a45" text-anchor="middle" font-family="JetBrains Mono">R1 R2 R3 = 1,5 kΩ</text>`;
+  return resistor(cx(24), ROW.a + 28, cx(28), ROW.a + 28) + resistor(cx(28), ROW.a + 42, cx(32), ROW.a + 42) + resistor(cx(32), ROW.a, cx(32), ROW.tn, 18)
+    + `<text x="${cx(28)}" y="${ROW.e + 3}" font-size="9" fill="#7a6a45" text-anchor="middle" font-family="JetBrains Mono">R1 R2 R3 = 1,5 kΩ</text>`;
 }
 function laptopCable() {
   return `<path d="M282 295 C 200 295, 120 300, 0 300" stroke="#7b838c" stroke-width="7" fill="none" stroke-linecap="round"/>
@@ -252,7 +253,7 @@ const COMP = {
   bb: { box: [25, 575, 922, 266], at: 1, draw: s => breadboard(s === 10) + (s >= 1 ? tape() : '') },
   esp: { box: [276, 240, 460, 112], at: 2, draw: (s, hl) => esp(hl) },
   hc: { box: [735, 65, 210, 112], at: 4, draw: hcsr04 },
-  res: { box: [300, 606, 150, 100], at: 4, draw: divider },
+  res: { box: [356, 592, 150, 114], at: 4, draw: divider },
   lcd: { box: [682, 395, 203, 95], at: 5, draw: lcd },
   ws: { box: [395, 15, 70, 152], at: 6, draw: water },
   sv: { box: [285, 418, 177, 70], at: 7, draw: servo },
@@ -269,8 +270,8 @@ const W = [
   { s: 3, a: T(1), da: [-1, -.6], b: H('tn', 15), db: UP, c: COL.black, t: 'HM', tag: 'GND → − arriba', tt: .3, hl: ['T1'] },
   { s: 4, a: HC.VCC, da: DN, b: H('tp', 58), db: UP, c: COL.red, t: 'HM', tag: 'VCC → + arriba', tt: .35, off: [-10, -75] },
   { s: 4, a: B(14), da: DN, b: HC.TRIG, db: DN, c: COL.yellow, t: 'HH', tag: 'D23 → Trig', hl: ['B14'] },
-  { s: 4, a: HC.ECHO, da: DN, b: H('a', 20), db: UP, c: COL.lime, t: 'HM', tag: 'Echo → col. 20', tt: .6 },
-  { s: 4, a: B(9), da: DN, b: H('a', 24), db: UP, c: COL.lime, t: 'HM', tag: 'D19 → col. 24', tt: .45, off: [40, 0], hl: ['B9'] },
+  { s: 4, a: HC.ECHO, da: DN, b: H('a', 24), db: UP, c: COL.lime, t: 'HM', tag: 'Echo → col. 40', tt: .6 },
+  { s: 4, a: B(9), da: DN, b: H('a', 28), db: UP, c: COL.lime, t: 'HM', tag: 'D19 → col. 36', tt: .45, off: [40, 0], hl: ['B9'] },
   { s: 4, a: HC.GND, da: DN, b: H('tn', 63), db: UP, c: COL.black, t: 'HM', tag: 'Gnd → −' },
   { s: 5, a: LCD.GND, da: LF, b: H('tn', 45), db: UP, c: COL.black, t: 'HM', tag: 'GND → −', tt: .85, off: [-40, 0] },
   { s: 5, a: LCD.VCC, da: LF, b: H('tp', 47), db: UP, c: COL.red, t: 'HM', tag: 'VCC → +', tt: .85, off: [50, 0] },
@@ -361,7 +362,7 @@ const STEPS = [
   { n: 1, title: 'Prepara la protoboard',
     parts: [P(compIcon('bb'), '1×', 'Protoboard'), P(ICON.tape, '1×', 'Cinta adhesiva', 'para marcar el riel de abajo')],
     html: `<ol>
-      <li>Pon la protoboard con los números de columna arriba. Los dos rieles de arriba (<b>+</b> y <b>−</b>) llevarán los <b>5 V del USB</b>. Los dos de abajo llevarán los <b>5 V de la batería portátil</b>, solo para el servo.</li>
+      <li>Pon la protoboard acostada, con la fila <b>a</b> arriba y el número <b>1 a la derecha</b>. En los rieles de arriba el <b>−</b> queda por fuera; en los de abajo, el <b>+</b>. Si la miras de pie con el 1 abajo, «arriba» es tu lado <b>derecho</b> y «abajo» tu lado izquierdo. Los dos rieles de arriba (<b>+</b> y <b>−</b>) llevarán los <b>5 V del USB</b>. Los dos de abajo llevarán los <b>5 V de la batería portátil</b>, solo para el servo.</li>
       <li>Pega cinta sobre los rieles de abajo y escribe <b>BATERÍA</b>. Así no los confundes.</li>
       <li>Mira las líneas roja y azul de los rieles. Si se cortan a la mitad, cada riel está partido en dos: pon un cable macho-macho que cruce el corte en <b>los cuatro rieles</b> (+ con +, − con −, del mismo lado).</li></ol>
       <div class="warn"><b>Si saltas este puente, la mitad del montaje queda sin corriente.</b> Es fácil de pasar por alto: la LCD puede encender y el sensor ultrasónico no, solo porque quedaron en mitades distintas.</div>` },
@@ -372,15 +373,15 @@ const STEPS = [
       <div class="tip"><b>Busca cada pin por su nombre impreso, no por su posición.</b> El dibujo es la placa DevKit V1 de 30 pines (15 por lado), vista desde arriba con el USB a la izquierda.</div>` },
   { n: 3, title: 'Lleva los 5 V del USB a los rieles de arriba',
     parts: [P(wireIcon('HM', COL.red), '2×', 'Cable hembra-macho', 'uno rojo y uno negro')],
-    html: table([[COL.red, 'Rojo', 'ESP32 <span class="mono">VIN</span>', 'Riel <b>+</b> de arriba'], [COL.black, 'Negro', 'ESP32 <span class="mono">GND</span>', 'Riel <b>−</b> de arriba']]) +
+    html: table([[COL.red, 'Rojo', 'ESP32 <span class="mono">VIN</span>', 'Riel <b>+</b> de arriba (el de adentro)'], [COL.black, 'Negro', 'ESP32 <span class="mono">GND</span>', 'Riel <b>−</b> de arriba (el de afuera)']]) +
       `<p>La punta hembra va en el pin del ESP32; la macho, en el agujero del riel. Cualquier agujero del riel sirve, siempre que hayas puenteado el corte del paso 1.</p>` },
   { n: 4, title: 'Conecta el sensor ultrasónico',
     parts: [P(compIcon('hc'), '1×', 'Sensor ultrasonido', 'HC-SR04'), P(ICON.res, '3×', 'Resistencia 1,5 kΩ', 'marrón, verde, rojo'), P(wireIcon('HH', COL.yellow), '1×', 'Cable hembra-hembra'), P(wireIcon('HM', COL.red), '4×', 'Cable hembra-macho')],
     html: `<p><b>Primero las tres resistencias</b>, en la parte central de arriba de la protoboard (filas a–e). No tienen polaridad: da igual hacia qué lado las pongas.</p>
-      <ul><li><b>R1:</b> de la columna 20 a la columna 24.</li>
-      <li><b>R2:</b> de la columna 24 a la columna 28.</li>
-      <li><b>R3:</b> de la columna 28 al riel <b>−</b> de arriba.</li></ul>` +
-      table([[COL.red, 'Rojo', 'HC-SR04 <span class="mono">VCC</span>', 'Riel <b>+</b> de arriba (5 V)'], [COL.yellow, 'Amarillo', '<span class="mono">Trig</span>', 'ESP32 <span class="mono">D23</span>'], [COL.lime, 'Verde claro', '<span class="mono">Echo</span>', 'Columna 20 (entrada de R1)'], [COL.lime, 'Verde claro', 'ESP32 <span class="mono">D19</span>', 'Columna 24 (entre R1 y R2)'], [COL.black, 'Negro', '<span class="mono">Gnd</span>', 'Riel <b>−</b> de arriba']]) +
+      <ul><li><b>R1:</b> de la columna 40 a la columna 36.</li>
+      <li><b>R2:</b> de la columna 36 a la columna 32.</li>
+      <li><b>R3:</b> de la columna 32 al riel <b>−</b> de arriba (el de más afuera).</li></ul>` +
+      table([[COL.red, 'Rojo', 'HC-SR04 <span class="mono">VCC</span>', 'Riel <b>+</b> de arriba (5 V)'], [COL.yellow, 'Amarillo', '<span class="mono">Trig</span>', 'ESP32 <span class="mono">D23</span>'], [COL.lime, 'Verde claro', '<span class="mono">Echo</span>', 'Columna 40 (entrada de R1)'], [COL.lime, 'Verde claro', 'ESP32 <span class="mono">D19</span>', 'Columna 36 (entre R1 y R2)'], [COL.black, 'Negro', '<span class="mono">Gnd</span>', 'Riel <b>−</b> de arriba']]) +
       `<p>Así el Echo pasa por R1 antes de llegar a <span class="mono">D19</span>, y R2 + R3 llevan <span class="mono">D19</span> a GND. A <span class="mono">D19</span> llegan 3,3 V en vez de 5 V.</p>
       <div class="warn"><b>El cable del Echo nunca va directo a D19.</b> Con el sensor a 5 V, eso daña el pin. Con el sensor a 5 V y este divisor sirve cualquier HC-SR04, incluso los que no funcionan a 3,3 V.</div>` },
   { n: 5, title: 'Conecta la pantalla LCD',
@@ -393,7 +394,7 @@ const STEPS = [
       `<div class="warn"><b>El + va al pin D25, no al riel.</b> El firmware enciende el sensor solo durante cada lectura para que no se corroa.</div>` },
   { n: 7, title: 'Conecta el servo',
     parts: [P(compIcon('sv'), '1×', 'Servomotor', 'SG90 o similar'), P(wireIcon('MH', COL.green), '1×', 'Cable hembra-macho'), P(wireIcon('MM', COL.orange), '2×', 'Cable macho-macho')],
-    html: table([[COL.green, 'Verde', 'Servo, cable <b>naranja</b> (señal)', 'ESP32 <span class="mono">D18</span>'], [COL.orange, 'Naranja', 'Servo, cable <b>rojo</b>', 'Riel <b>+</b> de abajo (BATERÍA)'], [COL.black, 'Negro', 'Servo, cable <b>marrón</b>', 'Riel <b>−</b> de abajo']]) +
+    html: table([[COL.green, 'Verde', 'Servo, cable <b>naranja</b> (señal)', 'ESP32 <span class="mono">D18</span>'], [COL.orange, 'Naranja', 'Servo, cable <b>rojo</b>', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)'], [COL.black, 'Negro', 'Servo, cable <b>marrón</b>', 'Riel <b>−</b> de abajo']]) +
       `<p>El conector del servo es hembra: mete la punta macho de cada cable en su agujero. En el cable de señal, la punta hembra va al pin D18 del ESP32.</p>
        <div class="warn"><b>El rojo del servo va al riel de abajo, nunca al de arriba.</b> El servo consume demasiado para el USB del laptop.</div>` },
   { n: 8, title: 'Une las dos tierras',
@@ -411,11 +412,11 @@ const STEPS = [
       <ul><li><b>+ de arriba con + de abajo:</b> <b>no</b> debe pitar.</li>
       <li><b>Cualquier + con cualquier −:</b> <b>no</b> debe pitar.</li>
       <li><b>− de arriba con − de abajo:</b> <b>sí</b> debe pitar (cable del paso 8).</li></ul>
-      <p>Sin multímetro, revisa a la vista que ningún cable vaya de un riel + a otro riel +, que el Echo pase por R1 (columna 20) antes de llegar a <span class="mono">D19</span> y que el rojo del servo esté en el riel BATERÍA.</p>` },
+      <p>Sin multímetro, revisa a la vista que ningún cable vaya de un riel + a otro riel +, que el Echo pase por R1 (columna 40) antes de llegar a <span class="mono">D19</span> y que el rojo del servo esté en el riel BATERÍA.</p>` },
   { n: 11, title: 'Lleva la batería al riel del servo con el Arduino UNO',
     parts: [P(compIcon('uno'), '1×', 'Arduino UNO', 'solo como adaptador, sin programa'), P(ICON.usb, '1×', 'Cable USB del Arduino UNO', 'sin cortar'), P(wireIcon('MM', COL.orange), '2×', 'Cable macho-macho'), P(compIcon('pb'), '1×', 'Batería portátil', 'todavía sin conectar')],
     html: `<p>El UNO recibe los 5 V de la batería portátil por su USB y los entrega por su pin <span class="mono">5V</span>. No hace falta cargarle ningún programa.</p>` +
-      table([[COL.orange, 'Naranja', 'UNO, pin <span class="mono">5V</span> (zona POWER)', 'Riel <b>+</b> de abajo (BATERÍA)'], [COL.black, 'Negro', 'UNO, pin <span class="mono">GND</span> (al lado del 5V)', 'Riel <b>−</b> de abajo']]) +
+      table([[COL.orange, 'Naranja', 'UNO, pin <span class="mono">5V</span> (zona POWER)', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)'], [COL.black, 'Negro', 'UNO, pin <span class="mono">GND</span> (al lado del 5V)', 'Riel <b>−</b> de abajo']]) +
       `<p>Conecta el cable USB al UNO, pero <b>todavía no</b> a la batería portátil.</p>
       <div class="warn"><b>Usa el pin 5V, no VIN ni 3.3V.</b> Y el 5V del UNO va solo al riel BATERÍA, nunca al riel donde está el <span class="mono">VIN</span> del ESP32: serían dos fuentes juntas. No uses la batería de 9 V.</div>` },
   { n: 12, title: 'Primer encendido, solo con el laptop',
@@ -425,7 +426,7 @@ const STEPS = [
       <li>Copia <span class="mono">firmware/wokwi/sketch.ino</span> en una carpeta <span class="mono">prueba_hardware/prueba_hardware.ino</span>, súbelo con la placa <b>ESP32 Dev Module</b> y abre el Monitor Serie a <b>115200</b>.</li>
       <li>Escribe <span class="mono">level</span>. Debe aparecer algo como <span class="mono">d=350 mm  respaldo=… (SECO)</span>. Pon la mano delante del sensor: la distancia tiene que cambiar.</li>
       <li>Moja la punta del sensor de nivel (con agua de la llave, no de consumo): debe pasar de <span class="mono">SECO</span> a <span class="mono">mojado</span>.</li></ol>
-      <div class="tip"><b>Si algo falla:</b> <span class="mono">d=sin eco</span> o valores locos → revisa que VCC del sensor esté en el riel + de arriba, Trig en <span class="mono">D23</span>, Echo en la columna 20 y <span class="mono">D19</span> en la columna 24. LCD encendida pero sin letras → gira con un destornillador el tornillito azul de atrás (contraste). LCD sin nada → prueba la dirección <span class="mono">0x3F</span> con <span class="mono">firmware/tools/i2c_scanner</span>.</div>` },
+      <div class="tip"><b>Si algo falla:</b> <span class="mono">d=sin eco</span> o valores locos → revisa que VCC del sensor esté en el riel + de arriba, Trig en <span class="mono">D23</span>, Echo en la columna 40 y <span class="mono">D19</span> en la columna 36. LCD encendida pero sin letras → gira con un destornillador el tornillito azul de atrás (contraste). LCD sin nada → prueba la dirección <span class="mono">0x3F</span> con <span class="mono">firmware/tools/i2c_scanner</span>.</div>` },
   { n: 13, title: 'Conecta la batería y prueba el servo',
     parts: [P(compIcon('pb'), '1×', 'Batería portátil')],
     html: `<ol>
