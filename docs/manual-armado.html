@@ -104,7 +104,9 @@ figure { margin: 0; min-width: 0; }
 const ROW = { tp: 614, tn: 598, a: 640, e: 696, f: 724, j: 780, bp: 818, bn: 802 };
 // c cuenta desde la izquierda; el número impreso en la protoboard es 64 − c.
 const cx = c => 52 + (c - 1) * 14;
-const H = (r, c) => [cx(c), ROW[r]];
+// Los rieles no tienen los 63 agujeros: son 10 grupos de 5, del 3 al 61, con un hueco entre grupos (no hay 8, 14, … 50, 56).
+const railHole = c => c >= 3 && c <= 61 && (c - 3) % 6 !== 5;
+const H = (r, c) => { console.assert(!/^[tb][pn]$/.test(r) || railHole(c), 'riel sin agujero', r, c); return [cx(c), ROW[r]]; };
 // ESP32 DevKit V1 de 30 pines, con el USB a la izquierda: fila de arriba = columna izquierda, fila de abajo = columna derecha.
 const TOP = ['VIN','GND','D13','D12','D14','D27','D26','D25','D33','D32','D35','D34','VN','VP','EN'];
 const BOT = ['3V3','GND','D15','D2','D4','RX2','TX2','D5','D18','D19','D21','RX0','TX0','D22','D23'];
@@ -124,12 +126,12 @@ function breadboard(railHL) {
   s += `<rect x="30" y="704" width="912" height="12" fill="#e2ddcf"/>`;
   const line = (y, c) => `<line x1="48" x2="928" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/>`;
   s += line(589, '#2f6fe0') + line(623, '#d93a2b') + line(793, '#2f6fe0') + line(827, '#d93a2b');
-  const holes = y => { let d = ''; for (let c = 1; c <= 63; c++) d += `M${cx(c) - 2.2} ${y - 2.2}h4.4v4.4h-4.4z`; return `<path d="${d}" fill="#58554d"/>`; };
-  [598, 614, 640, 654, 668, 682, 696, 724, 738, 752, 766, 780, 802, 818].forEach(y => s += holes(y));
-  for (let c = 5; c <= 60; c += 5) s += `<text x="${cx(64 - c)}" y="633" font-size="7" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${c}</text>`;
-  ['a','b','c','d','e'].forEach((r, i) => s += `<text x="40" y="${643 + i * 14}" font-size="8" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${r}</text>`);
-  ['f','g','h','i','j'].forEach((r, i) => s += `<text x="40" y="${727 + i * 14}" font-size="8" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${r}</text>`);
-  const rl = (y, t, c) => `<text x="40" y="${y + 4}" font-size="12" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`;
+  const holes = (y, has = () => true) => { let d = ''; for (let c = 1; c <= 63; c++) if (has(c)) d += `M${cx(c) - 2.2} ${y - 2.2}h4.4v4.4h-4.4z`; return `<path d="${d}" fill="#58554d"/>`; };
+  [640, 654, 668, 682, 696, 724, 738, 752, 766, 780].forEach(y => s += holes(y));
+  [598, 614, 802, 818].forEach(y => s += holes(y, railHole));
+  [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].forEach(n => [633, 790].forEach(y => s += `<text x="${cx(64 - n)}" y="${y}" font-size="7" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${n}</text>`));
+  [40, 933].forEach(x => ['a','b','c','d','e','f','g','h','i','j'].forEach((r, i) => s += `<text x="${x}" y="${(i < 5 ? 643 + i * 14 : 727 + (i - 5) * 14)}" font-size="8" fill="#8f8a7c" text-anchor="middle" font-family="JetBrains Mono">${r}</text>`));
+  const rl = (y, t, c) => [40, 935].map(x => `<text x="${x}" y="${y + 4}" font-size="12" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`).join('');
   s += rl(ROW.tp, '+', '#d93a2b') + rl(ROW.tn, '−', '#2f6fe0') + rl(ROW.bp, '+', '#d93a2b') + rl(ROW.bn, '−', '#2f6fe0');
   if (railHL) {
     s += `<rect x="44" y="590" width="890" height="32" rx="4" fill="none" stroke="#f0a500" stroke-width="3" stroke-dasharray="7 5"/>`;
@@ -241,7 +243,7 @@ function resistor(x1, y1, x2, y2, len = 30) {
   <circle cx="${x1}" cy="${y1}" r="2.6" fill="#9aa3ab"/><circle cx="${x2}" cy="${y2}" r="2.6" fill="#9aa3ab"/>`;
 }
 function divider() {
-  return resistor(cx(24), ROW.a + 28, cx(28), ROW.a + 28) + resistor(cx(28), ROW.a + 42, cx(32), ROW.a + 42) + resistor(cx(32), ROW.a, cx(32), ROW.tn, 18)
+  return resistor(cx(24), ROW.a + 28, cx(28), ROW.a + 28) + resistor(cx(28), ROW.a + 42, cx(32), ROW.a + 42) + resistor(cx(32), ROW.a, ...H('tn', 31), 18)
     + `<text x="${cx(28)}" y="${ROW.e + 3}" font-size="9" fill="#7a6a45" text-anchor="middle" font-family="JetBrains Mono">R1 R2 R3 = 1,5 kΩ</text>`;
 }
 function laptopCable() {
@@ -266,13 +268,13 @@ const COMP = {
 // ---------- Cables ----------
 // a/b: puntos; da/db: hacia dónde sale el cable; t: tipo de puntas (H = hembra, M = macho), en orden a→b.
 const W = [
-  { s: 3, a: T(0), da: [-1, -.6], b: H('tp', 14), db: UP, c: COL.red, t: 'HM', tag: 'VIN → + arriba', tt: .75, hl: ['T0'] },
-  { s: 3, a: T(1), da: [-1, -.6], b: H('tn', 15), db: UP, c: COL.black, t: 'HM', tag: 'GND → − arriba', tt: .3, hl: ['T1'] },
+  { s: 3, a: T(0), da: [-1, -.6], b: H('tp', 15), db: UP, c: COL.red, t: 'HM', tag: 'VIN → + arriba', tt: .75, hl: ['T0'] },
+  { s: 3, a: T(1), da: [-1, -.6], b: H('tn', 16), db: UP, c: COL.black, t: 'HM', tag: 'GND → − arriba', tt: .3, hl: ['T1'] },
   { s: 4, a: HC.VCC, da: DN, b: H('tp', 58), db: UP, c: COL.red, t: 'HM', tag: 'VCC → + arriba', tt: .35, off: [-10, -75] },
   { s: 4, a: B(14), da: DN, b: HC.TRIG, db: DN, c: COL.yellow, t: 'HH', tag: 'D23 → Trig', hl: ['B14'] },
   { s: 4, a: HC.ECHO, da: DN, b: H('a', 24), db: UP, c: COL.lime, t: 'HM', tag: 'Echo → col. 40', tt: .6 },
   { s: 4, a: B(9), da: DN, b: H('a', 28), db: UP, c: COL.lime, t: 'HM', tag: 'D19 → col. 36', tt: .45, off: [40, 0], hl: ['B9'] },
-  { s: 4, a: HC.GND, da: DN, b: H('tn', 63), db: UP, c: COL.black, t: 'HM', tag: 'Gnd → −' },
+  { s: 4, a: HC.GND, da: DN, b: H('tn', 61), db: UP, c: COL.black, t: 'HM', tag: 'Gnd → −' },
   { s: 5, a: LCD.GND, da: LF, b: H('tn', 45), db: UP, c: COL.black, t: 'HM', tag: 'GND → −', tt: .85, off: [-40, 0] },
   { s: 5, a: LCD.VCC, da: LF, b: H('tp', 47), db: UP, c: COL.red, t: 'HM', tag: 'VCC → +', tt: .85, off: [50, 0] },
   { s: 5, a: B(10), da: DN, b: LCD.SDA, db: LF, c: COL.blue, t: 'HH', tag: 'D21 → SDA', tt: .25, off: [-30, 0], hl: ['B10'] },
@@ -282,10 +284,10 @@ const W = [
   { s: 6, a: WS.M, da: [-1, .3], b: H('tn', 12), db: UP, c: COL.black, t: 'HM', tag: '− → −' },
   { s: 7, a: SV.SIG, da: RT, b: B(8), db: DN, c: COL.green, t: 'MH', tag: 'naranja → D18', hl: ['B8'] },
   { s: 7, a: SV.V, da: RT, b: H('bp', 30), db: UP, c: COL.orange, t: 'MM', tag: 'rojo → + abajo', k: .5, off: [-62, 0] },
-  { s: 7, a: SV.G, da: RT, b: H('bn', 32), db: UP, c: COL.black, t: 'MM', tag: 'marrón → − abajo', k: .5, off: [70, 20] },
-  { s: 8, a: H('tn', 2), da: [-.6, 1], b: H('bn', 2), db: [-.6, -1], c: COL.black, t: 'MM', tag: '− arriba ↔ − abajo', k: .35, off: [80, 0] },
+  { s: 7, a: SV.G, da: RT, b: H('bn', 31), db: UP, c: COL.black, t: 'MM', tag: 'marrón → − abajo', k: .5, off: [70, 20] },
+  { s: 8, a: H('tn', 3), da: [-.6, 1], b: H('bn', 3), db: [-.6, -1], c: COL.black, t: 'MM', tag: '− arriba ↔ − abajo', k: .35, off: [80, 0] },
   { s: 9, a: RL.IN, da: DN, b: T(6), db: UP, c: COL.gray, t: 'HH', tag: 'IN → D26', hl: ['T6'], k: .7 },
-  { s: 9, a: RL.VCC, da: DN, b: H('tp', 8), db: UP, c: COL.red, t: 'HM', tag: 'VCC → +', tt: .7, off: [40, 0] },
+  { s: 9, a: RL.VCC, da: DN, b: H('tp', 9), db: UP, c: COL.red, t: 'HM', tag: 'VCC → +', tt: .7, off: [40, 0] },
   { s: 9, a: RL.GND, da: DN, b: H('tn', 6), db: UP, c: COL.black, t: 'HM', tag: 'GND → −' },
   { s: 11, a: [430, 856], da: UP, b: H('bp', 28), db: DN, c: COL.orange, t: 'MM', tag: 'UNO 5V → + abajo', k: .4, off: [-95, 0] },
   { s: 11, a: [444, 856], da: UP, b: H('bn', 29), db: DN, c: COL.black, t: 'MM', tag: 'UNO GND → − abajo', k: .4, off: [100, 8] },
