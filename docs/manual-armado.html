@@ -86,7 +86,7 @@ figure { margin: 0; min-width: 0; }
   <header>
     <div class="eyebrow">NoIdea · prototipo del dispensador</div>
     <h1>Manual de armado</h1>
-    <p class="lead">Montaje del ESP32 solo con lo que hay en el kit, igual al diagrama de Wokwi actualizado: HC-SR04 a 5 V con un divisor de tres resistencias de 1,5 kΩ, servo con la batería portátil a través del Arduino UNO, sin condensador ni conversor I2C. Cada paso muestra las piezas que usa y el montaje hasta ese punto; lo nuevo va resaltado en amarillo.</p>
+    <p class="lead">Montaje del ESP32 solo con lo que hay en el kit, igual al diagrama de Wokwi actualizado: HC-SR04 a 5 V con un divisor de tres resistencias de 1,5 kΩ, mini bomba de agua con un driver L298N, alimentada con la batería portátil a través del Arduino UNO, sin condensador ni conversor I2C. Cada paso muestra las piezas que usa y el montaje hasta ese punto; lo nuevo va resaltado en amarillo.</p>
   </header>
 
   <div class="note">
@@ -101,7 +101,7 @@ figure { margin: 0; min-width: 0; }
 
 <script>
 // ---------- Geometría de la escena (viewBox 1000 x 940) ----------
-const ROW = { tp: 614, tn: 598, a: 640, e: 696, f: 724, j: 780, bp: 818, bn: 802 };
+const ROW = { tp: 614, tn: 598, a: 640, e: 696, f: 724, h: 752, j: 780, bp: 818, bn: 802 };
 // c cuenta desde la izquierda; el número impreso en la protoboard es 64 − c.
 const cx = c => 52 + (c - 1) * 14;
 // Los rieles no tienen los 63 agujeros: son 10 grupos de 5, del 3 al 61, con un hueco entre grupos (no hay 8, 14, … 50, 56).
@@ -116,7 +116,8 @@ const HC = { VCC: [818, 172], TRIG: [832, 172], ECHO: [846, 172], GND: [860, 172
 const LCD = { GND: [688, 430], VCC: [688, 444], SDA: [688, 458], SCL: [688, 472] };
 const WS = { S: [410, 162], P: [430, 162], M: [450, 162] };
 const RL = { GND: [105, 162], VCC: [130, 162], IN: [155, 162] };
-const SV = { SIG: [456, 440], V: [456, 455], G: [456, 470] };
+// L298N: tornillos (OUT y alimentación) y pines macho del costado derecho (ENA, IN1, IN2…).
+const DR = { OUT1: [310, 428], OUT2: [310, 448], V12: [318, 549], GND: [343, 549], V5: [368, 549], IN1: [462, 427], IN2: [462, 442] };
 const COL = { red: '#d93a2b', black: '#26292d', yellow: '#f2c81b', lime: '#7fd34a', blue: '#2f6fe0', purple: '#8b4fd6',
   cyan: '#22b8cf', magenta: '#d63ab4', green: '#1f9d55', orange: '#f08a1c', gray: '#8a949e' };
 
@@ -201,18 +202,39 @@ function relay() {
   <text x="155" y="145" font-size="7.5" fill="#e6efff" text-anchor="middle" font-family="JetBrains Mono">IN</text>
   ${legs([105, 130, 155], 150, 162)}`;
 }
-function servo() {
-  return `<rect x="290" y="440" width="130" height="24" rx="4" fill="#3f7ee0"/>
-  <rect x="300" y="424" width="110" height="56" rx="5" fill="#2b66c9" stroke="#1d4f9f"/>
-  <circle cx="330" cy="452" r="12" fill="#f1f1f1"/><path d="M330 446 L372 449 L372 455 L330 458 Z" fill="#f1f1f1"/>
-  <circle cx="330" cy="452" r="3" fill="#888"/>
-  <text x="392" y="476" font-size="9" fill="#d7e4fb" text-anchor="middle" font-weight="700">SG90</text>
-  <path d="M410 447 C425 447 428 440 440 440" stroke="${COL.orange}" stroke-width="3" fill="none"/>
-  <path d="M410 452 C425 452 428 455 440 455" stroke="${COL.red}" stroke-width="3" fill="none"/>
-  <path d="M410 457 C425 457 428 470 440 470" stroke="#6b3a1e" stroke-width="3" fill="none"/>
-  <rect x="440" y="432" width="16" height="46" rx="2" fill="#151515"/>
-  ${[440, 455, 470].map(y => `<rect x="450" y="${y - 3}" width="6" height="6" fill="#444"/>`).join('')}`;
+function driver() {
+  const screw = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#d5dade" stroke="#6b7278"/><path d="M${x - 3} ${y}h6" stroke="#6b7278" stroke-width="1.4"/>`;
+  let s = `<rect x="300" y="385" width="150" height="178" rx="4" fill="#c8262d" stroke="#8f1a20"/>
+  <rect x="345" y="376" width="80" height="44" rx="2" fill="#1b1b1b"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${350 + i * 13}" y="372" width="5" height="40" fill="#2b2b2b"/>`).join('')}
+  <text x="385" y="440" font-size="12" fill="#fff" text-anchor="middle" font-weight="700" font-family="Inter">L298N</text>
+  <circle cx="358" cy="478" r="12" fill="#c9ced3" stroke="#8d959c"/><circle cx="408" cy="490" r="12" fill="#c9ced3" stroke="#8d959c"/>
+  <rect x="300" y="414" width="20" height="46" rx="2" fill="#2f7fd6"/>${screw(310, 428)}${screw(310, 448)}
+  <text x="324" y="431" font-size="7" fill="#fff" font-family="JetBrains Mono">OUT1</text><text x="324" y="451" font-size="7" fill="#fff" font-family="JetBrains Mono">OUT2</text>
+  <rect x="306" y="538" width="74" height="22" rx="2" fill="#2f7fd6"/>${screw(318, 549)}${screw(343, 549)}${screw(368, 549)}
+  <text x="318" y="533" font-size="7" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">12V</text>
+  <text x="343" y="533" font-size="7" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">GND</text>
+  <text x="368" y="533" font-size="7" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">5V</text>
+  <rect x="389" y="540" width="6" height="6" fill="#c9a64a"/><rect x="399" y="540" width="6" height="6" fill="#c9a64a"/>
+  <text x="397" y="556" font-size="6.5" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">5V-EN</text>
+  <text x="397" y="534" font-size="6.5" fill="#ffd24a" text-anchor="middle" font-family="Inter" font-weight="700">sin jumper</text>`;
+  ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'].forEach((n, i) => { const y = 412 + 15 * i;
+    s += `<line x1="450" x2="462" y1="${y}" y2="${y}" stroke="#c9a64a" stroke-width="3"/><text x="446" y="${y + 3}" font-size="7" fill="#fff" text-anchor="end" font-family="JetBrains Mono">${n}</text>`; });
+  // Jumpers puestos en ENA y ENB: el motor queda a velocidad máxima, sin PWM.
+  return s + `<rect x="451" y="406" width="13" height="12" rx="1.5" fill="#111"/><rect x="451" y="481" width="13" height="12" rx="1.5" fill="#111"/>`;
 }
+function pump() {
+  return `<path d="M176 463 C 146 466, 146 520, 170 562" stroke="#b9d4e3" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M176 463 C 146 466, 146 520, 170 562" stroke="#eef6fa" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="195" y="400" width="60" height="76" rx="8" fill="#eef0ec" stroke="#b7bcb5"/>
+  <rect x="192" y="398" width="66" height="9" rx="3" fill="#e2e5df" stroke="#b7bcb5"/>
+  <rect x="174" y="457" width="28" height="12" rx="6" fill="#f6f7f4" stroke="#b7bcb5"/>
+  <text x="225" y="444" font-size="10" fill="#6b726b" text-anchor="middle" font-weight="700" font-family="Inter">BOMBA</text>
+  <path d="M240 398 C 240 384, 266 386, 282 402" stroke="#222" stroke-width="5" fill="none"/>
+  <path d="M282 402 C 292 412, 298 428, 310 428" stroke="${COL.red}" stroke-width="2.5" fill="none"/>
+  <path d="M282 402 C 290 420, 296 448, 310 448" stroke="#222" stroke-width="2.5" fill="none"/>`;
+}
+function pulldown() { return resistor(cx(36), ROW.j, ...H('bn', 37), 18); }
 function powerbank(plugged) {
   const px = plugged ? 632 : 596;
   return `<rect x="642" y="858" width="290" height="62" rx="12" fill="#353b43" stroke="#20252b"/>
@@ -258,7 +280,9 @@ const COMP = {
   res: { box: [356, 592, 150, 114], at: 4, draw: divider },
   lcd: { box: [682, 395, 203, 95], at: 5, draw: lcd },
   ws: { box: [395, 15, 70, 152], at: 6, draw: water },
-  sv: { box: [285, 418, 177, 70], at: 7, draw: servo },
+  pu: { box: [140, 382, 150, 186], at: 7, draw: pump },
+  dr: { box: [296, 368, 172, 196], at: 7, draw: driver },
+  pd: { box: [530, 772, 38, 36], at: 7, draw: pulldown },
   rl: { box: [55, 55, 150, 112], at: 9, draw: relay },
   pb: { box: [590, 852, 348, 76], at: 11, draw: s => powerbank(s >= 13) },
   uno: { box: [355, 845, 224, 88], at: 11, draw: uno },
@@ -282,9 +306,12 @@ const W = [
   { s: 6, a: WS.S, da: DN, b: T(11), db: UP, c: COL.cyan, t: 'HH', tag: 'S → D34', tt: .8, hl: ['T11'] },
   { s: 6, a: WS.P, da: DN, b: T(7), db: UP, c: COL.magenta, t: 'HH', tag: '+ → D25', tt: .3, off: [0, 0], hl: ['T7'] },
   { s: 6, a: WS.M, da: [-1, .3], b: H('tn', 12), db: UP, c: COL.black, t: 'HM', tag: '− → −' },
-  { s: 7, a: SV.SIG, da: RT, b: B(8), db: DN, c: COL.green, t: 'MH', tag: 'naranja → D18', hl: ['B8'] },
-  { s: 7, a: SV.V, da: RT, b: H('bp', 30), db: UP, c: COL.orange, t: 'MM', tag: 'rojo → + abajo', k: .5, off: [-62, 0] },
-  { s: 7, a: SV.G, da: RT, b: H('bn', 31), db: UP, c: COL.black, t: 'MM', tag: 'marrón → − abajo', k: .5, off: [70, 20] },
+  { s: 7, a: B(8), da: DN, b: H('f', 36), db: UP, c: COL.green, t: 'HM', tag: 'D18 → col. 28', tt: .3, off: [52, 0], hl: ['B8'] },
+  { s: 7, a: DR.IN1, da: RT, b: H('h', 36), db: LF, c: COL.green, t: 'HM', tag: 'IN1 → col. 28', tt: .7, off: [-40, 0], k: .4 },
+  { s: 7, a: DR.IN2, da: RT, b: H('tn', 33), db: UP, c: COL.black, t: 'HM', tag: 'IN2 → − arriba', tt: .55, off: [-10, 0], k: .4 },
+  { s: 7, a: DR.V12, da: DN, b: H('bp', 22), db: UP, c: COL.orange, t: 'MM', tag: '12V → + abajo', tt: .25, off: [-62, 0], k: .5 },
+  { s: 7, a: DR.GND, da: DN, b: H('bn', 23), db: UP, c: COL.black, t: 'MM', tag: 'GND → − abajo', tt: .5, off: [-62, 0], k: .5 },
+  { s: 7, a: DR.V5, da: DN, b: H('bp', 25), db: UP, c: COL.orange, t: 'MM', tag: '5V → + abajo', tt: .75, off: [-62, 0], k: .5 },
   { s: 8, a: H('tn', 3), da: [-.6, 1], b: H('bn', 3), db: [-.6, -1], c: COL.black, t: 'MM', tag: '− arriba ↔ − abajo', k: .35, off: [80, 0] },
   { s: 9, a: RL.IN, da: DN, b: T(6), db: UP, c: COL.gray, t: 'HH', tag: 'IN → D26', hl: ['T6'], k: .7 },
   { s: 9, a: RL.VCC, da: DN, b: H('tp', 9), db: UP, c: COL.red, t: 'HM', tag: 'VCC → +', tt: .7, off: [40, 0] },
@@ -364,7 +391,7 @@ const STEPS = [
   { n: 1, title: 'Prepara la protoboard',
     parts: [P(compIcon('bb'), '1×', 'Protoboard'), P(ICON.tape, '1×', 'Cinta adhesiva', 'para marcar el riel de abajo')],
     html: `<ol>
-      <li>Pon la protoboard acostada, con la fila <b>a</b> arriba y el número <b>1 a la derecha</b>. En los rieles de arriba el <b>−</b> queda por fuera; en los de abajo, el <b>+</b>. Si la miras de pie con el 1 abajo, «arriba» es tu lado <b>derecho</b> y «abajo» tu lado izquierdo. Los dos rieles de arriba (<b>+</b> y <b>−</b>) llevarán los <b>5 V del USB</b>. Los dos de abajo llevarán los <b>5 V de la batería portátil</b>, solo para el servo.</li>
+      <li>Pon la protoboard acostada, con la fila <b>a</b> arriba y el número <b>1 a la derecha</b>. En los rieles de arriba el <b>−</b> queda por fuera; en los de abajo, el <b>+</b>. Si la miras de pie con el 1 abajo, «arriba» es tu lado <b>derecho</b> y «abajo» tu lado izquierdo. Los dos rieles de arriba (<b>+</b> y <b>−</b>) llevarán los <b>5 V del USB</b>. Los dos de abajo llevarán los <b>5 V de la batería portátil</b>, solo para la bomba (a través del L298N).</li>
       <li>Pega cinta sobre los rieles de abajo y escribe <b>BATERÍA</b>. Así no los confundes.</li>
       <li>Mira las líneas roja y azul de los rieles. Si se cortan a la mitad, cada riel está partido en dos: pon un cable macho-macho que cruce el corte en <b>los cuatro rieles</b> (+ con +, − con −, del mismo lado).</li></ol>
       <div class="warn"><b>Si saltas este puente, la mitad del montaje queda sin corriente.</b> Es fácil de pasar por alto: la LCD puede encender y el sensor ultrasónico no, solo porque quedaron en mitades distintas.</div>` },
@@ -394,15 +421,20 @@ const STEPS = [
     parts: [P(compIcon('ws'), '1×', 'Sensor de nivel de agua'), P(wireIcon('HH', COL.cyan), '2×', 'Cable hembra-hembra'), P(wireIcon('HM', COL.black), '1×', 'Cable hembra-macho')],
     html: table([[COL.cyan, 'Cian', 'Sensor <span class="mono">S</span>', 'ESP32 <span class="mono">D34</span>'], [COL.magenta, 'Magenta', 'Sensor <span class="mono">+</span>', 'ESP32 <span class="mono">D25</span>'], [COL.black, 'Negro', 'Sensor <span class="mono">−</span>', 'Riel <b>−</b> de arriba']]) +
       `<div class="warn"><b>El + va al pin D25, no al riel.</b> El firmware enciende el sensor solo durante cada lectura para que no se corroa.</div>` },
-  { n: 7, title: 'Conecta el servo',
-    parts: [P(compIcon('sv'), '1×', 'Servomotor', 'SG90 o similar'), P(wireIcon('MH', COL.green), '1×', 'Cable hembra-macho'), P(wireIcon('MM', COL.orange), '2×', 'Cable macho-macho')],
-    html: table([[COL.green, 'Verde', 'Servo, cable <b>naranja</b> (señal)', 'ESP32 <span class="mono">D18</span>'], [COL.orange, 'Naranja', 'Servo, cable <b>rojo</b>', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)'], [COL.black, 'Negro', 'Servo, cable <b>marrón</b>', 'Riel <b>−</b> de abajo']]) +
-      `<p>El conector del servo es hembra: mete la punta macho de cada cable en su agujero. En el cable de señal, la punta hembra va al pin D18 del ESP32.</p>
-       <div class="warn"><b>El rojo del servo va al riel de abajo, nunca al de arriba.</b> El servo consume demasiado para el USB del laptop.</div>` },
+  { n: 7, title: 'Conecta la bomba con el driver L298N',
+    parts: [P(compIcon('dr'), '1×', 'Driver L298N', 'módulo rojo con disipador'), P(compIcon('pu'), '1×', 'Mini bomba sumergible', 'con su manguera'), P(ICON.res, '1×', 'Resistencia', '1,5 kΩ (sirve de 1 a 10 kΩ)'), P(wireIcon('HM', COL.green), '3×', 'Cable hembra-macho'), P(wireIcon('MM', COL.orange), '3×', 'Cable macho-macho')],
+    html: `<ol>
+      <li><b>Jumpers del L298N.</b> Saca el jumper <span class="mono">5V-EN</span> (junto a la bornera de 3 tornillos) y guárdalo. Deja puestos los de <span class="mono">ENA</span> y <span class="mono">ENB</span>. Con solo 5 V de entrada, el regulador de la placa no alcanza; por eso los 5 V entran por los dos tornillos.</li>
+      <li><b>La bomba.</b> Tuerce las hebras de cada cable para que no se abran. Afloja los tornillos de <span class="mono">OUT1</span> y <span class="mono">OUT2</span>, mete el <b>rojo en OUT1</b> y el <b>negro en OUT2</b>, y aprieta. Tira suave: no deben salirse.</li>
+      <li><b>La resistencia</b>, en la mitad de abajo de la protoboard: de la <b>columna 28, fila j</b>, al riel <b>−</b> de abajo. Mantiene la bomba apagada mientras el ESP32 arranca.</li></ol>` +
+      table([[COL.green, 'Verde', 'ESP32 <span class="mono">D18</span>', 'Columna 28, fila f'], [COL.green, 'Verde', 'L298N <span class="mono">IN1</span>', 'Columna 28, fila h'], [COL.black, 'Negro', 'L298N <span class="mono">IN2</span>', 'Riel <b>−</b> de arriba'],
+        [COL.orange, 'Naranja', 'L298N, tornillo <span class="mono">12V</span>', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)'], [COL.black, 'Negro', 'L298N, tornillo <span class="mono">GND</span>', 'Riel <b>−</b> de abajo'], [COL.orange, 'Naranja', 'L298N, tornillo <span class="mono">5V</span>', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)']]) +
+      `<p>En los tornillos, mete la punta macho del cable y aprieta. <span class="mono">IN2</span> a tierra hace que la bomba gire siempre hacia el mismo lado; el ESP32 la prende y apaga solo con <span class="mono">IN1</span>.</p>
+       <div class="warn"><b>Los tornillos 12V y 5V van al riel BATERÍA, nunca al de arriba.</b> La bomba consume demasiado para el USB del laptop. Y la bomba <b>nunca funciona en seco</b>: se daña en segundos.</div>` },
   { n: 8, title: 'Une las dos tierras',
     parts: [P(wireIcon('MM', COL.black), '1×', 'Cable macho-macho', 'negro')],
     html: table([[COL.black, 'Negro', 'Riel <b>−</b> de arriba', 'Riel <b>−</b> de abajo']]) +
-      `<p>Sin este cable el servo no entiende la señal del ESP32: las dos fuentes necesitan la misma referencia de 0 V.</p>
+      `<p>Sin este cable el L298N no entiende la señal del ESP32: las dos fuentes necesitan la misma referencia de 0 V.</p>
        <div class="warn"><b>Solo se unen los −.</b> Nunca pongas un cable entre el + de arriba y el + de abajo.</div>` },
   { n: 9, title: 'Conecta el relé (opcional)',
     parts: [P(compIcon('rl'), '1×', 'Relé 1 canal', 'reservado'), P(wireIcon('HH', COL.gray), '1×', 'Cable hembra-hembra'), P(wireIcon('HM', COL.red), '2×', 'Cable hembra-macho')],
@@ -414,8 +446,8 @@ const STEPS = [
       <ul><li><b>+ de arriba con + de abajo:</b> <b>no</b> debe pitar.</li>
       <li><b>Cualquier + con cualquier −:</b> <b>no</b> debe pitar.</li>
       <li><b>− de arriba con − de abajo:</b> <b>sí</b> debe pitar (cable del paso 8).</li></ul>
-      <p>Sin multímetro, revisa a la vista que ningún cable vaya de un riel + a otro riel +, que el Echo pase por R1 (columna 40) antes de llegar a <span class="mono">D19</span> y que el rojo del servo esté en el riel BATERÍA.</p>` },
-  { n: 11, title: 'Lleva la batería al riel del servo con el Arduino UNO',
+      <p>Sin multímetro, revisa a la vista que ningún cable vaya de un riel + a otro riel +, que el Echo pase por R1 (columna 40) antes de llegar a <span class="mono">D19</span> y que los tornillos 12V y 5V del L298N estén en el riel BATERÍA.</p>` },
+  { n: 11, title: 'Lleva la batería al riel de la bomba con el Arduino UNO',
     parts: [P(compIcon('uno'), '1×', 'Arduino UNO', 'solo como adaptador, sin programa'), P(ICON.usb, '1×', 'Cable USB del Arduino UNO', 'sin cortar'), P(wireIcon('MM', COL.orange), '2×', 'Cable macho-macho'), P(compIcon('pb'), '1×', 'Batería portátil', 'todavía sin conectar')],
     html: `<p>El UNO recibe los 5 V de la batería portátil por su USB y los entrega por su pin <span class="mono">5V</span>. No hace falta cargarle ningún programa.</p>` +
       table([[COL.orange, 'Naranja', 'UNO, pin <span class="mono">5V</span> (zona POWER)', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)'], [COL.black, 'Negro', 'UNO, pin <span class="mono">GND</span> (al lado del 5V)', 'Riel <b>−</b> de abajo']]) +
@@ -429,29 +461,32 @@ const STEPS = [
       <li>Escribe <span class="mono">level</span>. Debe aparecer algo como <span class="mono">d=350 mm  respaldo=… (SECO)</span>. Pon la mano delante del sensor: la distancia tiene que cambiar.</li>
       <li>Moja la punta del sensor de nivel (con agua de la llave, no de consumo): debe pasar de <span class="mono">SECO</span> a <span class="mono">mojado</span>.</li></ol>
       <div class="tip"><b>Si algo falla:</b> <span class="mono">d=sin eco</span> o valores locos → revisa que VCC del sensor esté en el riel + de arriba, Trig en <span class="mono">D23</span>, Echo en la columna 40 y <span class="mono">D19</span> en la columna 36. LCD encendida pero sin letras → gira con un destornillador el tornillito azul de atrás (contraste). LCD sin nada → prueba la dirección <span class="mono">0x3F</span> con <span class="mono">firmware/tools/i2c_scanner</span>.</div>` },
-  { n: 13, title: 'Conecta la batería y prueba el servo',
-    parts: [P(compIcon('pb'), '1×', 'Batería portátil')],
+  { n: 13, title: 'Conecta la batería y prueba la bomba',
+    parts: [P(compIcon('pb'), '1×', 'Batería portátil'), P(compIcon('pu'), '1×', 'Mini bomba', 'en un recipiente con agua NO potable')],
     html: `<ol>
-      <li>Enchufa el cable USB del Arduino UNO a la batería portátil. Se encienden las luces del UNO.</li>
-      <li>En el Monitor Serie escribe <span class="mono">open</span>: el servo gira a 90°. Luego <span class="mono">close</span>: vuelve a 0°.</li>
-      <li><b>Prueba de apagado automático:</b> deja el servo quieto 2–3 minutos y escribe <span class="mono">close</span>. Si no se mueve, la batería se apagó sola por bajo consumo: busca su modo de baja corriente antes de montar la llave.</li>
-      <li>Si el ESP32 se reinicia cada vez que el servo se mueve, falta el condensador de 470 µF entre los rieles de abajo.</li>
-      <li>Si el UNO se apaga unos segundos al mover el servo, saltó su fusible USB (unos 500 mA): el servo está forzando. Revisa que la llave no lo trabe.</li></ol>
-      <p>Cuando todo responda, ajusta la mecánica de la llave y sigue con la calibración de <span class="mono">docs/hardware.md</span> antes de cargar el firmware <span class="mono">noidea_esp32</span>.</p>` },
+      <li>Pon la bomba en el fondo de un recipiente con agua <b>no potable</b>, completamente cubierta. Deja la punta de la manguera fuera del recipiente, sobre un vaso y <b>más alta que el nivel del agua</b>.</li>
+      <li>Enchufa el cable USB del Arduino UNO a la batería portátil. Se encienden las luces del UNO y del L298N.</li>
+      <li>En el Monitor Serie escribe <span class="mono">open</span>: la bomba parte y sale agua por la manguera. Luego <span class="mono">close</span>: se detiene.</li>
+      <li>Después de <span class="mono">close</span> el agua debe dejar de salir en uno o dos segundos. <b>Si sigue saliendo, es sifón:</b> la punta de la manguera quedó más abajo que el agua. Súbela.</li>
+      <li>Si la bomba suena pero casi no empuja agua, puede estar girando al revés: cambia el rojo y el negro entre <span class="mono">OUT1</span> y <span class="mono">OUT2</span>.</li>
+      <li><b>Prueba de apagado automático:</b> deja todo quieto 2–3 minutos y escribe <span class="mono">open</span>. Si la bomba no parte, la batería se apagó sola por bajo consumo: busca su modo de baja corriente.</li>
+      <li>Si el UNO se apaga unos segundos al partir la bomba, saltó su fusible USB (unos 500 mA): revisa que nada trabe la bomba.</li></ol>
+      <div class="warn"><b>Nunca la hagas funcionar fuera del agua.</b> Escribe <span class="mono">close</span> antes de sacarla del recipiente.</div>
+      <p>Cuando todo responda, sigue con la calibración del caudal de <span class="mono">docs/hardware.md</span> antes de cargar el firmware <span class="mono">noidea_esp32</span>.</p>` },
 ];
 
 function inventory() {
   const items = [
     [compIcon('esp'), '1', 'ESP32 DevKit'], [compIcon('bb'), '1', 'Protoboard'], [compIcon('hc'), '1', 'Sensor ultrasonido HC-SR04'],
-    [compIcon('lcd'), '1', 'Pantalla LCD + driver I2C'], [compIcon('ws'), '1', 'Sensor de nivel de agua'], [compIcon('sv'), '1', 'Servomotor'],
+    [compIcon('lcd'), '1', 'Pantalla LCD + driver I2C'], [compIcon('ws'), '1', 'Sensor de nivel de agua'], [compIcon('dr'), '1', 'Driver L298N'], [compIcon('pu'), '1', 'Mini bomba sumergible', 'con su manguera'],
     [compIcon('rl'), '1', 'Relé 1 canal', 'opcional'], [compIcon('pb'), '1', 'Batería portátil'], [ICON.usb, '1', 'Cable USB del ESP32'],
-    [compIcon('uno'), '1', 'Arduino UNO', 'solo como adaptador de 5 V'], [ICON.usb, '1', 'Cable USB del Arduino UNO', 'sin cortar'], [wireIcon('HH', COL.blue), '6', 'Cables hembra-hembra'], [ICON.res, '3', 'Resistencias de 1,5 kΩ', 'marrón, verde, rojo'],
-    [wireIcon('HM', COL.red), '12', 'Cables hembra-macho'], [wireIcon('MM', COL.black), '5', 'Cables macho-macho', 'más 4 si los rieles están cortados'], [ICON.tape, '1', 'Cinta adhesiva'],
+    [compIcon('uno'), '1', 'Arduino UNO', 'solo como adaptador de 5 V'], [ICON.usb, '1', 'Cable USB del Arduino UNO', 'sin cortar'], [wireIcon('HH', COL.blue), '6', 'Cables hembra-hembra'], [ICON.res, '4', 'Resistencias de 1,5 kΩ', 'marrón, verde, rojo (la cuarta puede ser de 1 a 10 kΩ)'],
+    [wireIcon('HM', COL.red), '14', 'Cables hembra-macho'], [wireIcon('MM', COL.black), '6', 'Cables macho-macho', 'más 4 si los rieles están cortados'], [ICON.tape, '1', 'Cinta adhesiva'],
     [ICON.meter, '1', 'Multímetro', 'recomendado'],
   ];
   return `<div class="grid-inv">${items.map(([i, q, n, sub]) => `<div class="inv">${i}<div class="q">${q}×</div><div class="n"><b>${n}</b>${sub || ''}</div></div>`).join('')}</div>
   <div class="tip"><b>¿Te faltan cables hembra-hembra?</b> Usa dos hembra-macho y une sus puntas macho en la misma columna de la parte central de la protoboard (las 5 perforaciones de una columna están conectadas).</div>
-  <p class="skip"><b>Se quedan en la caja:</b> batería de 9 V y su broche, display de 7 segmentos, matriz LED, joystick, micrófono, motor paso a paso y su driver, módulo de temperatura, reloj RTC, teclado 4x4 y el lector RFID. La tarjeta o llavero RFID sí se usa después, como etiqueta del estanque.</p>`;
+  <p class="skip"><b>Se quedan en la caja:</b> servomotor, batería de 9 V y su broche, display de 7 segmentos, matriz LED, joystick, micrófono, motor paso a paso y su driver, módulo de temperatura, reloj RTC, teclado 4x4 y el lector RFID. La tarjeta o llavero RFID sí se usa después, como etiqueta del estanque.</p>`;
 }
 
 const main = document.getElementById('steps');
@@ -469,7 +504,7 @@ STEPS.forEach(st => {
 });
 document.getElementById('legend').innerHTML =
   `<span>${wireIcon('HH', COL.blue)}hembra-hembra</span><span>${wireIcon('HM', COL.red)}hembra-macho</span><span>${wireIcon('MM', COL.black)}macho-macho</span>` +
-  `<span>Hembra = funda negra con agujero (va en un pin). Macho = punta metálica (va en la protoboard o en el conector del servo).</span>`;
+  `<span>Hembra = funda negra con agujero (va en un pin). Macho = punta metálica (va en la protoboard o en un tornillo del L298N).</span>`;
 </script>
 
 </body></html>
