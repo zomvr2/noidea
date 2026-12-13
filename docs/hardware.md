@@ -69,6 +69,10 @@ bomba sumergida:
 | Igual | La señal de D18 no llega a `IN1` | Llevar `IN1` al pin `3V3` del ESP32: si parte, revisar la columna de D18/`IN1` |
 | Igual | Bomba o cables dañados, o ~3 V no alcanzan para arrancarla | Bomba directo a los tornillos `5V` y `GND`, unos segundos. Si no parte, cambiar la bomba |
 
+**Estado al 2026-12-13:** con el manual completo (luz del L298N encendida, jumper en `ENA`, puente `5V`↔`12V`,
+`IN2` a GND) GPIO 18 sube y baja bien, pero la mini bomba del kit no partió en ninguna prueba, ni conectada directo a
+5 V: **está dañada** y se reemplaza por otra de 3–6 V. HC-SR04, sensor de agua y LCD responden en el banco de pruebas.
+
 ## Montaje mecánico sugerido
 
 - **Estanque:** recipiente de paredes rectas, 5–10 L. HC-SR04 en la tapa mirando hacia abajo, ≥ 3 cm sobre el nivel
