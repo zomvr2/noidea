@@ -14,16 +14,16 @@ Tabla de conexiones, verificación de tensiones/corrientes y montaje en protoboa
 1. Ir a <https://wokwi.com/projects/new/esp32>.
 2. Pestaña `diagram.json`: reemplazar todo el contenido por el de este `diagram.json`.
 3. Pestaña `sketch.ino`: reemplazar por el de este `sketch.ino`.
-4. `Library Manager` → `+` → agregar **ESP32Servo** y **LiquidCrystal I2C**.
+4. `Library Manager` → `+` → agregar **LiquidCrystal I2C**.
 5. ▶ Iniciar. En el Monitor Serie escribir `open`, `close`, `level` o `relay-test`.
    Hacer clic en el HC-SR04 para cambiar la distancia y girar el potenciómetro para simular seco/mojado.
 
 ## Convenciones del diagrama
 
 - Muestra el **montaje actual con el kit** (ver `docs/circuito.md` §0): HC-SR04 a 5 V con divisor de
-  3 × 1,5 kΩ en el ECHO, servo con batería portátil (a través del Arduino UNO) y sin condensador ni conversor I2C.
-- Rojo = 5 V del USB (riel superior) · naranja = 5 V de la batería portátil vía UNO (riel inferior, solo
-  servo) · negro = GND.
+  3 × 1,5 kΩ en el ECHO, bomba representada por un LED azul en GPIO 18 (Wokwi no tiene L298N) y batería portátil a través del Arduino UNO y sin condensador ni conversor I2C.
+- Rojo = 5 V del USB (riel superior) · negro = GND. En el montaje real, el UNO va directo a los tornillos del
+  L298N (sin riel inferior) y el jumper de `5V-EN` pasa a `ENA`: ver el [manual de armado](../../docs/manual-armado.html).
 - El **potenciómetro** representa el sensor de nivel resistivo (Wokwi no tiene esa pieza).
 - La fuente externa, el condensador de 470 µF, el conversor de niveles I2C y el caudalímetro no existen en Wokwi:
   van como etiquetas o se omiten. Sus conexiones reales están en `docs/circuito.md`.

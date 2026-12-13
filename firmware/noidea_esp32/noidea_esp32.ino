@@ -1,20 +1,19 @@
 // NoIdea — dispensador con ESP32 DevKit (WROOM-32)
 //
-// Núcleo 1 (loop): sensores, válvula (servo), LCD y TODAS las protecciones de seguridad.
+// Núcleo 1 (loop): sensores, bomba (mini bomba sumergible vía L298N), LCD y TODAS las protecciones de seguridad.
 // Núcleo 0 (net.ino): Wi-Fi, NTP, Supabase Realtime (órdenes) y HTTPS a la API (telemetría/eventos).
 // Las tareas se comunican solo por colas de FreeRTOS: una petición HTTPS lenta nunca retrasa un cierre.
 //
 // El ESP32 NO conoce familias ni saldos: ejecuta órdenes firmadas (HMAC) y mide.
-// Cierra la válvula ante: tiempo cumplido, STOP, enlace caído 3 s, respaldo seco o tope de 60 s.
+// Apaga la bomba («cierra la válvula» en el protocolo) ante: tiempo cumplido, STOP, enlace caído 3 s, respaldo seco o tope de 60 s.
 //
-// Librerías (Gestor de librerías del IDE): ESP32Servo, LiquidCrystal I2C (Frank de Brabander),
+// Librerías (Gestor de librerías del IDE): LiquidCrystal I2C (Frank de Brabander),
 // WebSockets (Markus Sattler), ArduinoJson 7. Placa: "ESP32 Dev Module" (core esp32 3.x).
 
 // ArduinoJson y WebSockets se usan en net.ino, pero van aquí: el IDE genera los prototipos de net.ino
 // a continuación de estos #include, y sin ellos JsonObjectConst / WStype_t no están declarados.
 #include <ArduinoJson.h>
 #include <WebSocketsClient.h>
-#include <ESP32Servo.h>
 #include <LiquidCrystal_I2C.h>
 #include <Preferences.h>
 #include <WiFi.h>
@@ -41,7 +40,6 @@ QueueHandle_t outQueue;
 volatile bool linkUp = false;          // Realtime unido al canal (lo escribe net)
 volatile uint32_t lastLinkUpMs = 0;
 
-Servo valve;
 LiquidCrystal_I2C lcd(LCD_ADDRESS, LCD_COLS, LCD_ROWS);
 Preferences prefs;
 
@@ -80,9 +78,10 @@ bool linkLost() {
   return !linkUp && millis() - lastLinkUpMs > LINK_TIMEOUT_MS;
 }
 
-// ---- Válvula -----------------------------------------------------------------
+// ---- Válvula (la bomba: encendida = abierta) ----------------------------------
+// La bomba no corta el paso al apagarse: la salida de la manguera debe quedar sobre el nivel del agua (sifón).
 void openValve(uint32_t id, uint32_t ms) {
-  valve.write(SERVO_OPEN_DEG);
+  digitalWrite(PIN_PUMP, HIGH);
   valveOpen = true;
   activeId = id;
   openStartMs = lastRunMs = lastBackupMs = millis();
@@ -93,7 +92,7 @@ void openValve(uint32_t id, uint32_t ms) {
 }
 
 void closeValve(const char *reason) {
-  valve.write(SERVO_CLOSED_DEG);
+  digitalWrite(PIN_PUMP, LOW);
   if (!valveOpen) return;
   unsigned long openMs = millis() - openStartMs;  // tiempo real abierto
   valveOpen = false;
@@ -212,12 +211,11 @@ void handleSerial() {
 
 // ---- Arduino -----------------------------------------------------------------
 void setup() {
-  // Primero lo seguro: relé apagado y válvula cerrada.
+  // Primero lo seguro: relé y bomba apagados.
+  digitalWrite(PIN_PUMP, LOW);
+  pinMode(PIN_PUMP, OUTPUT);
   pinMode(PIN_RELAY, OUTPUT);
   digitalWrite(PIN_RELAY, RELAY_ACTIVE_LOW ? HIGH : LOW);
-  valve.setPeriodHertz(50);
-  valve.attach(PIN_SERVO, SERVO_MIN_US, SERVO_MAX_US);
-  valve.write(SERVO_CLOSED_DEG);
 
   Serial.begin(115200);
   setupSensors();

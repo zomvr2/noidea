@@ -83,7 +83,7 @@ export default function TankDetail() {
 
       {tank.level.sensorError && <Banner tone="danger" text={`Error de sensor: ${tank.level.sensorError}`} />}
       {tank.level.backupLow && (
-        <Banner tone="danger" text="El sensor de respaldo indica nivel crítico: el dispensador no abrirá la válvula." />
+        <Banner tone="danger" text="El sensor de respaldo indica nivel crítico: el dispensador no encenderá la bomba." />
       )}
 
       <View style={styles.sectionRow}>

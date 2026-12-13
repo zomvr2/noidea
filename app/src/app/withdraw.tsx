@@ -49,7 +49,7 @@ const STAGES: { icon: IconName; label: string }[] = [
  * NFC del estanque: el UID leído y la cantidad van a la API, que decide (saldo, nivel, dispensador en
  * línea…) y ordena al dispensador abrir. El avance llega en vivo y al cerrar queda el comprobante.
  * Parámetro opcional `id`: si se abre desde el detalle, la etiqueta debe ser la de ese estanque.
- * El volumen es estimado (tiempo de apertura × caudal calibrado): siempre se muestra con «≈».
+ * El volumen es estimado (tiempo de bomba encendida × caudal calibrado): siempre se muestra con «≈».
  */
 export default function WithdrawScreen() {
   const insets = useSafeAreaInsets();
@@ -262,7 +262,7 @@ function Tracking({ withdrawal: w, tank }: { withdrawal: Withdrawal; tank: Tank 
         <Text style={styles.trackNote}>
           {w.status === "authorized"
             ? "Esperando la confirmación del dispensador…"
-            : `Válvula abierta ${Math.round(elapsedMs / 1000)} s de ≈ ${Math.round(w.targetMs / 1000)} s. Se cierra sola al terminar.`}
+            : `Bomba encendida ${Math.round(elapsedMs / 1000)} s de ≈ ${Math.round(w.targetMs / 1000)} s. Se apaga sola al terminar.`}
         </Text>
       ) : (
         <View style={styles.receipt}>
@@ -381,9 +381,9 @@ function bodyFor(step: Step, liters: number): string {
     case "requesting":
       return `Revisando tu saldo y el estanque, y esperando que el dispensador confirme ${formatLitres(liters)}.`;
     case "error":
-      return "Revisa el mensaje y vuelve a intentarlo. Si no se abrió la válvula, no se descontó nada.";
+      return "Revisa el mensaje y vuelve a intentarlo. Si la bomba no se encendió, no se descontó nada.";
     default:
-      return "Elige la cantidad, párate junto al estanque y escanea su etiqueta. El volumen se estima por el tiempo de apertura de la válvula.";
+      return "Elige la cantidad, párate junto al estanque y escanea su etiqueta. El volumen se estima por el tiempo que funciona la bomba.";
   }
 }
 

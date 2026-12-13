@@ -30,13 +30,13 @@
       }
     },
     {
-      "type": "wokwi-servo",
-      "id": "servo",
+      "type": "wokwi-led",
+      "id": "pump",
       "top": 200,
       "left": 230,
-      "rotate": 180,
       "attrs": {
-        "horn": "single"
+        "color": "blue",
+        "label": "BOMBA"
       }
     },
     {
@@ -73,7 +73,7 @@
       "top": 575,
       "left": -220,
       "attrs": {
-        "text": "Riel inferior: + = 5 V BATERIA PORTATIL vía pines 5V y GND del Arduino UNO, solo servo | - = GND. Puente GND entre rieles (col. 3)."
+        "text": "Riel inferior: solo GND del LED (simulacion). Real: 5V y GND del Arduino UNO directo a los tornillos del L298N, sin rieles."
       }
     },
     {
@@ -105,11 +105,11 @@
     },
     {
       "type": "wokwi-text",
-      "id": "txt_servo",
+      "id": "txt_pump",
       "top": 178,
       "left": 240,
       "attrs": {
-        "text": "Servo: 5 V bateria portatil"
+        "text": "Bomba = LED (real: L298N IN1, IN2 a GND, jumper en ENA)"
       }
     },
     {
@@ -228,21 +228,12 @@
     ],
     [
       "esp:D18",
-      "servo:PWM",
+      "pump:A",
       "green",
       []
     ],
     [
-      "servo:V+",
-      "bb:bp.50",
-      "orange",
-      [
-        "h67.4",
-        "v284.7"
-      ]
-    ],
-    [
-      "servo:GND",
+      "pump:C",
       "bb:bn.50",
       "black",
       [

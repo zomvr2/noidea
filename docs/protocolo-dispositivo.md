@@ -56,6 +56,7 @@ Respuestas: `204` ok; `401` firma/hora inválida; `409 PROTOCOL_MISMATCH` si `pr
 
 La válvula se cierra sin esperar a la nube cuando: se cumple `ms` (`TARGET`), llega `STOP`, el canal Realtime
 lleva **3 s** caído o el Wi-Fi se pierde (`LINK_LOST`), el sensor de respaldo indica fondo seco (`LOW_LEVEL`) o se
-alcanza **60 s** (`MAX_MS`). Al arrancar: servo cerrado y relé apagado.
+alcanza **60 s** (`MAX_MS`). Al arrancar: bomba apagada (`IN1` en LOW) y relé apagado. En este
+prototipo «abrir la válvula» = encender la bomba.
 
 Limitación conocida: un enlace "zombi" (TCP abierto sin tráfico) se detecta por ping/pong en ~7 s.

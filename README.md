@@ -74,7 +74,7 @@ Estos archivos están en `.gitignore`: **nunca los subas**.
 1. Arma el circuito con el **[manual de armado](docs/manual-armado.html)**: 13 pasos ilustrados tipo LEGO (piezas,
    cables, pruebas). Míralo en línea: **https://zomvr2.github.io/noidea/**
    (o abre el archivo con doble clic en el navegador).
-2. Instala Arduino IDE 2, el paquete de placas **esp32** (3.x) y las librerías **ESP32Servo**,
+2. Instala Arduino IDE 2, el paquete de placas **esp32** (3.x) y las librerías
    **LiquidCrystal I2C**, **WebSockets** (Markus Sattler) y **ArduinoJson** 7 (detalle en [firmware/README.md](firmware/README.md)).
 3. Prueba el cableado con [`firmware/wokwi/sketch.ino`](firmware/wokwi/sketch.ino) (no necesita Wi-Fi ni claves).
 4. Crea `firmware/noidea_esp32/secrets.h`, abre `firmware/noidea_esp32/noidea_esp32.ino`, placa

@@ -5,17 +5,17 @@
 // Si cambias un pin en config.h, cámbialo también aquí.
 //
 // Monitor Serie a 115200. Comandos: open | close | level | relay-test
-//   - El servo NO se mueve solo: hay que pedirlo con "open"/"close".
+//   - La bomba NO parte sola: hay que pedirlo con "open"/"close". Nunca en seco.
+//     En Wokwi la bomba es un LED en GPIO 18 (no hay L298N).
 //   - "relay-test" activa el relé 1 s (en el montaje real, solo sin carga conectada).
 //
-// Librerías: ESP32Servo, LiquidCrystal I2C (Frank de Brabander). Placa: ESP32 Dev Module.
+// Librerías: LiquidCrystal I2C (Frank de Brabander). Placa: ESP32 Dev Module.
 
-#include <ESP32Servo.h>
 #include <LiquidCrystal_I2C.h>
 #include <Wire.h>
 
 // ---- Copia de los pines de config.h ----
-#define PIN_SERVO 18
+#define PIN_PUMP 18  // IN1 del L298N
 #define PIN_US_TRIG 23
 #define PIN_US_ECHO 19
 #define PIN_BACKUP_POWER 25
@@ -25,13 +25,8 @@
 #define PIN_RELAY 26
 #define RELAY_ACTIVE_LOW 1
 #define LCD_ADDRESS 0x27
-#define SERVO_CLOSED_DEG 0
-#define SERVO_OPEN_DEG 90
-#define SERVO_MIN_US 500
-#define SERVO_MAX_US 2400
-#define BACKUP_DRY_THRESHOLD 1200
+#define BACKUP_DRY_THRESHOLD 600
 
-Servo valve;
 LiquidCrystal_I2C lcd(LCD_ADDRESS, 16, 2);
 bool valveOpen = false;
 
@@ -59,24 +54,23 @@ int readBackupRaw() {
 void showStatus() {
   uint16_t d = readDistanceMm();
   int raw = readBackupRaw();
-  Serial.printf("d=%u mm  respaldo=%d (%s)  valvula=%s\n", d, raw,
-                raw < BACKUP_DRY_THRESHOLD ? "SECO" : "mojado", valveOpen ? "abierta" : "cerrada");
+  Serial.printf("d=%u mm  respaldo=%d (%s)  bomba=%s\n", d, raw,
+                raw < BACKUP_DRY_THRESHOLD ? "SECO" : "mojado", valveOpen ? "ON" : "OFF");
   char row[17];
   if (d == 0) snprintf(row, sizeof(row), "d=sin eco       ");
   else snprintf(row, sizeof(row), "d=%-5umm       ", d);
   lcd.setCursor(0, 0);
   lcd.print(row);
-  snprintf(row, sizeof(row), "S=%-4d %s ", raw, valveOpen ? "ABIERTA" : "CERRADA");
+  snprintf(row, sizeof(row), "S=%-4d %s ", raw, valveOpen ? "BOMBA ON" : "BOMBA OFF");
   lcd.setCursor(0, 1);
   lcd.print(row);
 }
 
 void setup() {
+  digitalWrite(PIN_PUMP, LOW);
+  pinMode(PIN_PUMP, OUTPUT);
   pinMode(PIN_RELAY, OUTPUT);
   relayOff();
-  valve.setPeriodHertz(50);
-  valve.attach(PIN_SERVO, SERVO_MIN_US, SERVO_MAX_US);
-  valve.write(SERVO_CLOSED_DEG);
 
   Serial.begin(115200);
   pinMode(PIN_US_TRIG, OUTPUT);
@@ -109,10 +103,10 @@ void loop() {
     buf[len] = '\0';
     len = 0;
     if (strcmp(buf, "open") == 0) {
-      valve.write(SERVO_OPEN_DEG);
+      digitalWrite(PIN_PUMP, HIGH);
       valveOpen = true;
     } else if (strcmp(buf, "close") == 0) {
-      valve.write(SERVO_CLOSED_DEG);
+      digitalWrite(PIN_PUMP, LOW);
       valveOpen = false;
     } else if (strcmp(buf, "relay-test") == 0) {
       Serial.println("Rele ON 1 s");

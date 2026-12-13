@@ -15,22 +15,24 @@ El diagrama Wokwi refleja este montaje, no el diseño completo de §3. Diferenci
 | Diseño completo (§3) | Montaje actual | Por qué / riesgo |
 |---|---|---|
 | HC-SR04 a 5 V + divisor 1 kΩ / 2 kΩ en ECHO | HC-SR04 a 5 V (riel + superior) + divisor con **3 × 1,5 kΩ**: ECHO → 1,5 kΩ → GPIO 19; GPIO 19 → 1,5 kΩ → 1,5 kΩ → GND | Misma proporción 1 : 2 → 5 V × 3k / 4,5k = **3,33 V**. Probado (2026-11-25): el sensor del kit (serigrafía **HC-SR04+**, de 3–5,5 V) no emitió eco ni a 3,3 V ni a 5 V con divisor, con alimentación y continuidad verificadas con multímetro y una prueba de lazo D23→D19 correcta (`pulseIn` midió 500 µs sobre PWM de 1 kHz). Se consideró **dañado** y se reemplazó: el sensor nuevo, a 5 V con este divisor, mide ≈ 107 mm con una mano delante (2026-11-25). **Nunca** ECHO directo con el sensor a 5 V |
-| Fuente externa 5 V ≥ 1 A | **Batería portátil → cable USB del Arduino UNO → UNO**, cuyos pines `5V` y `GND` van al riel inferior. El UNO no lleva programa: solo reparte los 5 V | Sin negociación de carga rápida entrega 5 V. ⚠ El USB del UNO tiene un fusible de ~500 mA: basta para un SG90, pero si la llave traba el servo el fusible corta y el UNO se reinicia. ⚠ Muchas baterías se apagan solas con poco consumo (el UNO, ~50 mA, ayuda a evitarlo): el servo quedaría sin fuerza y no podría cerrar. Probar: servo quieto 2–3 min y luego `close`. Usar `5V`, nunca `VIN` ni `3.3V` del UNO |
-| C1 470 µF junto al servo | Sin condensador | Si el ESP32 se reinicia o la LCD muestra basura al mover el servo, agregarlo |
+| Fuente externa 5 V ≥ 1 A | **Batería portátil → cable USB del Arduino UNO → UNO**, cuyos pines `5V` y `GND` van **directo** a los tornillos `5V` y `GND` del L298N (puente `5V`↔`12V`), sin pasar por la protoboard: con el riel inferior el L298N no encendía (2026-12-13). El UNO no lleva programa: solo reparte los 5 V | Sin negociación de carga rápida entrega 5 V. ⚠ El USB del UNO tiene un fusible de ~500 mA: basta para la mini bomba, pero si algo la traba el fusible corta y el UNO se reinicia. ⚠ Muchas baterías se apagan solas con poco consumo (el UNO, ~50 mA, ayuda a evitarlo): la bomba no partiría. Probar: todo quieto 2–3 min y luego `open`. Usar `5V`, nunca `VIN` ni `3.3V` del UNO |
+| C1 470 µF en el riel inferior | Sin condensador | El L298N trae los suyos. Si el ESP32 se reinicia o la LCD muestra basura al partir la bomba, agregarlo |
 | Conversor de niveles I2C | SDA/SCL directos a 21/22 | Fuera de especificación (ver §4); suele funcionar |
 | ESP32 por USB | ESP32 por USB del **laptop** (programación y Monitor Serie) | El `5V` del UNO y el `VIN` del ESP32 **nunca** en el mismo riel + |
+| Jumpers `ENA`/`ENB` puestos | Jumper de `5V-EN` movido a `ENA`; `ENB` libre | Algunos módulos vienen sin jumpers en `ENA`/`ENB`: sin `ENA` la bomba no parte aunque `IN1` reciba la señal (2026-12-13) |
+| Pull-down en la mitad inferior al riel − inferior | Pull-down de la columna de `IN1` al riel **− superior**; tierra común con un cable del riel − superior al tornillo `GND` del L298N | El riel inferior queda sin uso |
 
-Lo demás (LCD, sensor resistivo, servo en GPIO 18, relé reservado, tierra común entre rieles) es igual a §3.
+Lo demás (LCD, sensor resistivo, bomba con L298N en GPIO 18, relé reservado, tierra común entre rieles) es igual a §3.
 
 ## 1. Qué usa el firmware
 
 | Pin | Constante | Dirección | Uso en el código |
 |---|---|---|---|
-| GPIO 18 | `PIN_SERVO` | Salida PWM 50 Hz (500–2400 µs) | Servo-válvula: 0° cerrada, 90° abierta |
+| GPIO 18 | `PIN_PUMP` | Salida digital | `IN1` del L298N: HIGH = bomba encendida («válvula abierta» en el protocolo) |
 | GPIO 23 | `PIN_US_TRIG` | Salida | Pulso de 10 µs al TRIG del HC-SR04 |
 | GPIO 19 | `PIN_US_ECHO` | Entrada (`pulseIn`) | ECHO del HC-SR04 **a través del divisor** |
 | GPIO 25 | `PIN_BACKUP_POWER` | Salida | Alimenta el sensor resistivo **solo durante la lectura** (10 ms) |
-| GPIO 34 | `PIN_BACKUP_SIGNAL` | Entrada analógica (ADC1, 11 dB, 12 bits) | Señal del sensor resistivo; `< 1200` = seco |
+| GPIO 34 | `PIN_BACKUP_SIGNAL` | Entrada analógica (ADC1, 11 dB, 12 bits) | Señal del sensor resistivo; `< BACKUP_DRY_THRESHOLD` (600) = seco |
 | GPIO 21 | `PIN_I2C_SDA` | I2C | LCD 16x2 (dirección `0x27`) |
 | GPIO 22 | `PIN_I2C_SCL` | I2C | LCD 16x2 |
 | GPIO 26 | `PIN_RELAY` | Salida, activo en bajo | Relé **RESERVADO** (se mantiene en ALTO = apagado) |
@@ -46,13 +48,15 @@ Lo demás (LCD, sensor resistivo, servo en GPIO 18, relé reservado, tierra com�
 | ESP32 DevKit WROOM-32 | 1 | **DevKit V1 de 30 pines** (confirmado). En la serigrafía los GPIO llevan `D` (`D19` = GPIO 19) y el pin de 5 V se llama `VIN` |
 | Sensor ultrasónico HC-SR04 | 1 | En el repo. **Confirmar** que no es HC-SR04**P** (ese funciona a 3,3 V) |
 | Sensor de nivel de agua resistivo (módulo `+ / − / S`) | 1 | Modelo **no confirmado** |
-| Servomotor | 1 | Modelo **no confirmado**; el repo asume SG90 |
+| Mini bomba sumergible de 2 cables | 1 | Modelo **no confirmado**; se asume 3–6 V, ~100–200 mA |
+| Driver L298N (módulo rojo con disipador) | 1 | Se usa un canal (`OUT1`/`OUT2`, `IN1`/`IN2`, jumper `ENA` puesto) |
+| Resistencia 1,5–10 kΩ | 1 | Pull-down de `IN1`: bomba apagada mientras arranca el ESP32 |
 | LCD 16x2 + módulo I2C (PCF8574) | 1 | Dirección 0x27 o 0x3F; pull-ups del módulo **no confirmados** |
 | Módulo relé 1 canal | 1 | **Reservado.** Modelo y lógica de disparo **no confirmados** (el código asume activo en bajo) |
 | Resistencia 1 kΩ | 1 | Divisor del ECHO |
 | Resistencia 2 kΩ (o 2 × 1 kΩ en serie) | 1 | Divisor del ECHO. En el kit actual se usan 3 × 1,5 kΩ (ver §0) |
-| Condensador electrolítico 470 µF, ≥ 10 V | 1 | Junto al servo. **Confirmar** que está en el kit |
-| Fuente externa 5 V, ≥ 1 A | 1 | Solo para el servo. Tipo **no confirmado** |
+| Condensador electrolítico 470 µF, ≥ 10 V | 1 | Opcional, en el riel inferior. **Confirmar** que está en el kit |
+| Fuente externa 5 V, ≥ 1 A | 1 | Solo para la bomba (vía L298N). En el montaje actual, batería portátil + Arduino UNO |
 | Conversor de niveles I2C bidireccional (BSS138, 5 V ↔ 3,3 V) | 1 | **Recomendado**, ver §4 |
 | Protoboard de 830 puntos y cables dupont | — | Tamaño **no confirmado** |
 | Tarjeta/llavero RFID 13,56 MHz | 1 | Sin conexión eléctrica: la lee el NFC del teléfono |
@@ -62,7 +66,7 @@ Lo demás (LCD, sensor resistivo, servo en GPIO 18, relé reservado, tierra com�
 Colores usados en el diagrama Wokwi y sugeridos para el montaje:
 **rojo** = 5 V del USB · **naranja** = 5 V de la fuente externa · **negro** = GND · resto = señales
 (azul SDA, morado SCL, amarillo TRIG, verde claro ECHO, verde PWM, cian señal analógica, magenta
-alimentación conmutada del sensor, gris relé).
+alimentación conmutada del sensor, gris relé; verde = `IN1` de la bomba).
 
 ### Alimentación
 
@@ -72,8 +76,8 @@ alimentación conmutada del sensor, gris relé).
 | ESP32 `GND` | Riel **− superior** | Negro | |
 | Fuente externa `+5 V` | Riel **+ inferior** | Naranja | **Nunca** unir con el riel + superior ni con el pin `VIN` del ESP32 |
 | Fuente externa `GND` | Riel **− inferior** | Negro | |
-| Riel − superior | Riel − inferior | Negro | **Tierra común obligatoria** (sin ella el servo no entiende el PWM) |
-| Condensador 470 µF `+` / `−` | Riel + inferior / − inferior | — | Junto al servo; respetar la polaridad (franja = −) |
+| Riel − superior | Riel − inferior | Negro | **Tierra común obligatoria** (sin ella el L298N no entiende la señal de `IN1`) |
+| Condensador 470 µF `+` / `−` (opcional) | Riel + inferior / − inferior | — | Respetar la polaridad (franja = −) |
 
 ### Señales y alimentación de cada módulo
 
@@ -87,9 +91,12 @@ alimentación conmutada del sensor, gris relé).
 | | TRIG | GPIO **23** directo (3,3 V basta para disparar) | Amarillo |
 | | ECHO | **1 kΩ** → nodo → GPIO **19**; nodo → **2 kΩ** → GND | Verde claro |
 | | GND | Riel − superior | Negro |
-| **Servo** | Señal (naranja/amarillo en SG90) | GPIO **18** | Verde |
-| | V+ (rojo) | Riel + **inferior** (5 V externa) | Naranja |
-| | GND (marrón/negro) | Riel − **inferior** | Negro |
+| **L298N** | `IN1` | GPIO **18** (y pull-down 1,5–10 kΩ a GND) | Verde |
+| | `IN2` | GND | Negro |
+| | `ENA` | Jumper puesto (velocidad máxima, sin PWM). Si el módulo no lo trae, usar el de `5V-EN` | — |
+| | Tornillos `12V` y `5V` | Riel + **inferior** (5 V externa), **sin** jumper `5V-EN` | Naranja |
+| | Tornillo `GND` | Riel − **inferior** | Negro |
+| | `OUT1` / `OUT2` | Bomba: rojo / negro | — |
 | **Sensor resistivo** | `+` | GPIO **25** (lo alimenta el pin, 3,3 V) | Magenta |
 | | `S` | GPIO **34** | Cian |
 | | `−` | Riel − superior | Negro |
@@ -110,7 +117,7 @@ alimentación conmutada del sensor, gris relé).
 - No hay pines repetidos entre componentes. ✔
 - GPIO 34 no tiene resistencias internas: si el cable del sensor se suelta, la entrada queda flotando y puede
   leer "mojado". Opcional: **100 kΩ de GPIO 34 a GND** para que un sensor desconectado lea "seco" (el firmware
-  cierra la válvula). Verificar después que la calibración de `BACKUP_DRY_THRESHOLD` sigue siendo válida.
+  apaga la bomba). Verificar después que la calibración de `BACKUP_DRY_THRESHOLD` sigue siendo válida.
 
 ### Tensiones (el ESP32 es de 3,3 V; sus GPIO **no** toleran 5 V)
 
@@ -118,7 +125,7 @@ alimentación conmutada del sensor, gris relé).
 |---|---|---|
 | ECHO del HC-SR04 (5 V) | 5 V × 2k / (1k + 2k) = **3,33 V** | ✔ con divisor. **Sin divisor: 5 V, daña el GPIO 19** |
 | TRIG (salida 3,3 V hacia un módulo de 5 V) | — | ✔ uso habitual; el HC-SR04 dispara con 3,3 V |
-| PWM del servo (salida 3,3 V) | — | ✔ uso habitual con SG90. **Confirmar** con el modelo real |
+| `IN1` del L298N (salida 3,3 V) | — | ✔ el L298 reconoce ALTO desde 2,3 V |
 | Sensor resistivo (alimentado a 3,3 V desde GPIO 25) | ≤ 3,3 V | ✔ |
 | SDA/SCL del LCD | Hasta **5 V** si el módulo trae pull-ups a 5 V | ⚠ fuera de especificación, ver abajo |
 | IN del relé | 3,3 V en ALTO | ⚠ puede no apagar el relé, ver abajo |
@@ -143,9 +150,9 @@ a 3,3 V), módulo compatible con 3,3 V o transistor de mando. Mientras sea reser
 | HC-SR04 | 5 V USB | ~15 mA | |
 | Relé (si se activa) | 5 V USB | ~70–90 mA | Bobina típica de 5 V; reservado, normalmente apagado |
 | Sensor resistivo | **GPIO 25** | pocos mA | **Confirmar**; mantener ≤ ~12 mA por GPIO (máx. absoluto 40 mA). Si consume más, conmutarlo con un transistor |
-| Servo SG90 | **Fuente externa** | ~100–250 mA moviéndose; hasta ~0,7 A bloqueado | Por eso va con fuente propia ≥ 1 A y condensador |
+| Mini bomba vía L298N | **Fuente externa** | ~100–200 mA (más al partir); lógica del L298N ~36 mA | **Confirmar** midiendo. Cabe en el fusible de ~500 mA del UNO |
 
-Con el relé apagado, el puerto USB (500 mA) alcanza. El servo **nunca** se alimenta del USB, del pin `3V3` ni de la
+Con el relé apagado, el puerto USB (500 mA) alcanza. La bomba **nunca** se alimenta del USB, del pin `3V3` ni de la
 batería de 9 V.
 
 ### Conexiones prohibidas
@@ -161,22 +168,25 @@ batería de 9 V.
 |---|---|---|---|
 | R1 | 1 kΩ | ECHO → GPIO 19 | Divisor 5 V → 3,33 V (obligatorio) |
 | R2 | 2 kΩ (o 2 × 1 kΩ) | GPIO 19 → GND | Divisor (obligatorio). Con 2,2 kΩ da 3,44 V: sirve, pero queda más justo |
-| C1 | 470 µF ≥ 10 V electrolítico | V+ / GND del servo | Absorbe los picos del servo (obligatorio en este diseño) |
+| C1 (opcional) | 470 µF ≥ 10 V electrolítico | Riel + / − inferior | Absorbe el pico de arranque de la bomba |
+| R4 | 1,5–10 kΩ | GPIO 18 → GND | Pull-down de `IN1`: el pin flota durante el arranque del ESP32 |
 | C2 (opcional) | 100 nF cerámico | En paralelo con C1 | Filtra ruido de alta frecuencia |
 | R3 (opcional) | 100 kΩ | GPIO 34 → GND | Sensor desconectado = "seco" (falla segura) |
 | Conversor I2C | BSS138 4 canales | Entre ESP32 y LCD | Niveles 3,3 V ↔ 5 V (recomendado) |
-| Fuente externa | 5 V ≥ 1 A | Riel inferior | Solo servo, GND común con el ESP32 |
+| Fuente externa | 5 V ≥ 1 A | Riel inferior | Solo L298N + bomba, GND común con el ESP32 |
+| Driver de la bomba | L298N | Entre ESP32 y bomba | Puente H bipolar: pierde ~1,5–3 V; la bomba recibe ~3 V |
 | Driver del relé | Según módulo | — | Reservado; ver §4 |
 
 No hay protección por fusible ni diodos en el diseño actual; para un prototipo de banco con 5 V no es
-imprescindible. El servo es un motor con su propio driver interno: no necesita diodo de rueda libre.
+imprescindible. El módulo L298N trae los diodos de rueda libre de la bomba.
 
 ## 6. Qué no existe en Wokwi y cómo se representa
 
 | Real | En el diagrama Wokwi | Diferencia |
 |---|---|---|
 | Sensor de nivel resistivo | `wokwi-potentiometer` (`water_sensor`): VCC→GPIO 25, SIG→GPIO 34, GND | El potenciómetro de Wokwi lee igual aunque GPIO 25 esté apagado (no simula el corte de alimentación). Girarlo simula seco/mojado |
-| Fuente externa 5 V | Riel inferior de la protoboard + etiqueta | Wokwi no modela fuentes; el servo se mueve igual |
+| Fuente externa 5 V | Riel inferior de la protoboard + etiqueta | Wokwi no modela fuentes |
+| L298N + mini bomba | `wokwi-led` azul (`pump`) en GPIO 18 | Wokwi no tiene L298N ni bombas: el LED encendido = bomba encendida |
 | Condensador 470 µF | Solo etiqueta | No existe la pieza |
 | Conversor de niveles I2C | No aparece (SDA/SCL directos) | En el montaje real va entre el ESP32 y la LCD |
 | Caudalímetro | No aparece; GPIO 27 libre | PENDIENTE |
@@ -206,9 +216,10 @@ Trabajar **sin alimentación** (USB y fuente externa desconectados) hasta el pas
    SDA/SCL del ESP32 (21/22) al lado LV y SDA/SCL de la LCD al lado HV. Sin conversor (fuera de especificación):
    SDA → 21, SCL → 22.
 7. **Sensor resistivo.** `+` a GPIO 25, `S` a GPIO 34, `−` al riel − superior. (Opcional: 100 kΩ de GPIO 34 a GND.)
-8. **Servo.** Señal a GPIO 18. V+ al riel + **inferior**, GND al riel − **inferior**. C1 470 µF entre ambos rieles
-   inferiores, cerca del conector del servo, franja (−) al riel −. Cable negro entre riel − superior y riel −
-   inferior (tierra común).
+8. **Bomba y L298N.** Quitar el jumper `5V-EN` y dejar `ENA` (si `ENA` no trae jumper, poner ahí el de `5V-EN`). Bomba en `OUT1` (rojo) / `OUT2` (negro). Tornillos
+   `12V` y `5V` al riel + **inferior**, `GND` al riel − **inferior**. GPIO 18 e `IN1` a una misma columna, con una
+   resistencia de 1,5–10 kΩ de esa columna a GND; `IN2` a GND. Cable negro entre riel − superior y riel − inferior
+   (tierra común).
 9. **Relé (opcional, reservado).** VCC al riel + superior, GND al riel −, IN a GPIO 26. Nada en COM/NO/NC.
 10. **Comprobaciones sin alimentar** (multímetro en continuidad): riel + superior y riel + inferior **no** deben
     tener continuidad entre sí; ninguno de los dos con GND; los dos rieles − sí deben tener continuidad.
@@ -216,14 +227,14 @@ Trabajar **sin alimentación** (USB y fuente externa desconectados) hasta el pas
     con el cable del ECHO **desconectado** de R1, llevar la entrada de R1 al riel + superior con un cable y medir el
     nodo contra GND: debe dar ≈ 3,3 V (nunca más de 3,4 V). Quitar ese cable y volver a conectar el ECHO.
     Cargar el banco de pruebas ([`firmware/wokwi/sketch.ino`](../firmware/wokwi/sketch.ino)) y usar `level`.
-12. **Encender la fuente externa** y probar el servo con `open` / `close`. Ajustar la mecánica de la llave antes de
-    cargar el firmware real.
+12. **Encender la fuente externa** y probar la bomba **sumergida en agua no potable** con `open` / `close`, con
+    la punta de la manguera más alta que el agua (si el agua sigue saliendo tras `close`, es sifón). Nunca en seco.
 13. Calibrar según [hardware.md](hardware.md#calibración-obligatoria-antes-de-una-demo).
 
 ## 8. Datos por confirmar
 
 1. ~~Variante del ESP32 DevKit~~: confirmada, DevKit V1 de 30 pines.
-2. Modelo del servo: rango de pulso (el código usa 500–2400 µs), consumo y torque sobre la llave.
+2. Mini bomba: voltaje nominal, consumo real con el L298N y caudal a ~3 V.
 3. Módulo de la LCD: dirección I2C (0x27 / 0x3F) y si trae pull-ups a 5 V.
 4. Sensor resistivo: modelo, consumo a 3,3 V y si su salida es directa o por transistor.
 5. Módulo relé: lógica (activo en bajo según el código), tensión de bobina, si tiene optoacoplador/`JD-VCC`.
