@@ -101,7 +101,7 @@ figure { margin: 0; min-width: 0; }
 
 <script>
 // ---------- Geometría de la escena (viewBox 1000 x 940) ----------
-const ROW = { tp: 614, tn: 598, a: 640, e: 696, f: 724, h: 752, j: 780, bp: 818, bn: 802 };
+const ROW = { tp: 614, tn: 598, a: 640, c: 668, e: 696, f: 724, h: 752, j: 780, bp: 818, bn: 802 };
 // c cuenta desde la izquierda; el número impreso en la protoboard es 64 − c.
 const cx = c => 52 + (c - 1) * 14;
 // Los rieles no tienen los 63 agujeros: son 10 grupos de 5, del 3 al 61, con un hueco entre grupos (no hay 8, 14, … 50, 56).
@@ -136,14 +136,11 @@ function breadboard(railHL) {
   s += rl(ROW.tp, '+', '#d93a2b') + rl(ROW.tn, '−', '#2f6fe0') + rl(ROW.bp, '+', '#d93a2b') + rl(ROW.bn, '−', '#2f6fe0');
   if (railHL) {
     s += `<rect x="44" y="590" width="890" height="32" rx="4" fill="none" stroke="#f0a500" stroke-width="3" stroke-dasharray="7 5"/>`;
-    s += `<rect x="44" y="794" width="890" height="32" rx="4" fill="none" stroke="#f0a500" stroke-width="3" stroke-dasharray="7 5"/>`;
   }
   return s;
 }
 function tape() {
-  return `<rect x="560" y="795" width="372" height="30" rx="3" fill="#f08a1c" opacity=".28"/>
-  <text x="922" y="814" font-size="12" font-weight="700" fill="#b4590b" text-anchor="end" font-family="Inter">BATERÍA</text>
-  <text x="922" y="611" font-size="12" font-weight="700" fill="#8f8a7c" text-anchor="end" font-family="Inter">USB 5 V</text>`;
+  return `<text x="922" y="611" font-size="12" font-weight="700" fill="#8f8a7c" text-anchor="end" font-family="Inter">USB 5 V</text>`;
 }
 function esp(hl = new Set()) {
   let s = `<rect x="280" y="281" width="22" height="28" rx="2" fill="#b9c1c9" stroke="#7d868f"/>
@@ -220,8 +217,8 @@ function driver() {
   <text x="397" y="534" font-size="6.5" fill="#ffd24a" text-anchor="middle" font-family="Inter" font-weight="700">sin jumper</text>`;
   ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'].forEach((n, i) => { const y = 412 + 15 * i;
     s += `<line x1="450" x2="462" y1="${y}" y2="${y}" stroke="#c9a64a" stroke-width="3"/><text x="446" y="${y + 3}" font-size="7" fill="#fff" text-anchor="end" font-family="JetBrains Mono">${n}</text>`; });
-  // Jumpers puestos en ENA y ENB: el motor queda a velocidad máxima, sin PWM.
-  return s + `<rect x="451" y="406" width="13" height="12" rx="1.5" fill="#111"/><rect x="451" y="481" width="13" height="12" rx="1.5" fill="#111"/>`;
+  // Jumper en ENA (el que se quitó de 5V-EN): el motor A queda habilitado a velocidad máxima, sin PWM.
+  return s + `<rect x="451" y="406" width="13" height="12" rx="1.5" fill="#111"/>`;
 }
 function pump() {
   return `<path d="M176 463 C 146 466, 146 520, 170 562" stroke="#b9d4e3" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/>
@@ -234,7 +231,7 @@ function pump() {
   <path d="M282 402 C 292 412, 298 428, 310 428" stroke="${COL.red}" stroke-width="2.5" fill="none"/>
   <path d="M282 402 C 290 420, 296 448, 310 448" stroke="#222" stroke-width="2.5" fill="none"/>`;
 }
-function pulldown() { return resistor(cx(36), ROW.j, ...H('bn', 37), 18); }
+function pulldown() { return resistor(cx(36), ROW.a, ...H('tn', 37), 18); }
 function powerbank(plugged) {
   const px = plugged ? 632 : 596;
   return `<rect x="642" y="858" width="290" height="62" rx="12" fill="#353b43" stroke="#20252b"/>
@@ -282,7 +279,7 @@ const COMP = {
   ws: { box: [395, 15, 70, 152], at: 6, draw: water },
   pu: { box: [140, 382, 150, 186], at: 7, draw: pump },
   dr: { box: [296, 368, 172, 196], at: 7, draw: driver },
-  pd: { box: [530, 772, 38, 36], at: 7, draw: pulldown },
+  pd: { box: [530, 590, 38, 56], at: 7, draw: pulldown },
   rl: { box: [55, 55, 150, 112], at: 9, draw: relay },
   pb: { box: [590, 852, 348, 76], at: 11, draw: s => powerbank(s >= 13) },
   uno: { box: [355, 845, 224, 88], at: 11, draw: uno },
@@ -306,18 +303,16 @@ const W = [
   { s: 6, a: WS.S, da: DN, b: T(11), db: UP, c: COL.cyan, t: 'HH', tag: 'S → D34', tt: .8, hl: ['T11'] },
   { s: 6, a: WS.P, da: DN, b: T(7), db: UP, c: COL.magenta, t: 'HH', tag: '+ → D25', tt: .3, off: [0, 0], hl: ['T7'] },
   { s: 6, a: WS.M, da: [-1, .3], b: H('tn', 12), db: UP, c: COL.black, t: 'HM', tag: '− → −' },
-  { s: 7, a: B(8), da: DN, b: H('f', 36), db: UP, c: COL.green, t: 'HM', tag: 'D18 → col. 28', tt: .3, off: [52, 0], hl: ['B8'] },
-  { s: 7, a: DR.IN1, da: RT, b: H('h', 36), db: LF, c: COL.green, t: 'HM', tag: 'IN1 → col. 28', tt: .7, off: [-40, 0], k: .4 },
+  { s: 7, a: B(8), da: DN, b: H('c', 36), db: UP, c: COL.green, t: 'HM', tag: 'D18 → col. 28', tt: .3, off: [52, 0], hl: ['B8'] },
+  { s: 7, a: DR.IN1, da: RT, b: H('e', 36), db: LF, c: COL.green, t: 'HM', tag: 'IN1 → col. 28', tt: .7, off: [-40, 0], k: .4 },
   { s: 7, a: DR.IN2, da: RT, b: H('tn', 33), db: UP, c: COL.black, t: 'HM', tag: 'IN2 → − arriba', tt: .55, off: [-10, 0], k: .4 },
-  { s: 7, a: DR.V12, da: DN, b: H('bp', 22), db: UP, c: COL.orange, t: 'MM', tag: '12V → + abajo', tt: .25, off: [-62, 0], k: .5 },
-  { s: 7, a: DR.GND, da: DN, b: H('bn', 23), db: UP, c: COL.black, t: 'MM', tag: 'GND → − abajo', tt: .5, off: [-62, 0], k: .5 },
-  { s: 7, a: DR.V5, da: DN, b: H('bp', 25), db: UP, c: COL.orange, t: 'MM', tag: '5V → + abajo', tt: .75, off: [-62, 0], k: .5 },
-  { s: 8, a: H('tn', 3), da: [-.6, 1], b: H('bn', 3), db: [-.6, -1], c: COL.black, t: 'MM', tag: '− arriba ↔ − abajo', k: .35, off: [80, 0] },
+  { s: 7, a: DR.V5, da: DN, b: DR.V12, db: DN, c: COL.orange, t: 'MM', tag: 'Puente 5V ↔ 12V', off: [-110, 10], k: .6 },
+  { s: 8, a: H('tn', 21), da: UP, b: DR.GND, db: DN, c: COL.black, t: 'MM', tag: '− arriba → GND', off: [-80, 0], k: .4 },
   { s: 9, a: RL.IN, da: DN, b: T(6), db: UP, c: COL.gray, t: 'HH', tag: 'IN → D26', hl: ['T6'], k: .7 },
   { s: 9, a: RL.VCC, da: DN, b: H('tp', 9), db: UP, c: COL.red, t: 'HM', tag: 'VCC → +', tt: .7, off: [40, 0] },
   { s: 9, a: RL.GND, da: DN, b: H('tn', 6), db: UP, c: COL.black, t: 'HM', tag: 'GND → −' },
-  { s: 11, a: [430, 856], da: UP, b: H('bp', 28), db: DN, c: COL.orange, t: 'MM', tag: 'UNO 5V → + abajo', k: .4, off: [-95, 0] },
-  { s: 11, a: [444, 856], da: UP, b: H('bn', 29), db: DN, c: COL.black, t: 'MM', tag: 'UNO GND → − abajo', k: .4, off: [100, 8] },
+  { s: 11, a: [430, 856], da: UP, b: DR.V5, db: DN, c: COL.orange, t: 'MM', tag: 'UNO 5V → tornillo 5V', tt: .3, k: .5, off: [-90, 0] },
+  { s: 11, a: [444, 856], da: UP, b: DR.GND, db: DN, c: COL.black, t: 'MM', tag: 'UNO GND → tornillo GND', tt: .3, k: .5, off: [110, 0] },
 ];
 
 function ctrl(w) {
@@ -373,7 +368,6 @@ function wireIcon(type, color = '#d93a2b') {
   return `<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M18 20 C 45 2, 75 38, 102 20" stroke="${color}" stroke-width="5" fill="none"/>${e(14, type[0])}${e(106, type[1])}</svg>`;
 }
 const ICON = {
-  tape: `<svg viewBox="0 0 120 50" aria-hidden="true"><rect x="8" y="16" width="104" height="18" rx="2" fill="#f08a1c" opacity=".55"/><text x="60" y="29" font-size="10" font-weight="700" fill="#7a3a06" text-anchor="middle" font-family="Inter">BATERÍA</text></svg>`,
   usbcut: `<svg viewBox="0 0 140 50" aria-hidden="true"><rect x="4" y="17" width="22" height="16" rx="2" fill="#c3cad1" stroke="#8d959c"/><path d="M26 25 H92" stroke="#7b838c" stroke-width="7"/><path d="M92 23 C 108 23, 112 12, 128 12" stroke="#d93a2b" stroke-width="3.5" fill="none"/><path d="M92 27 C 108 27, 112 38, 128 38" stroke="#26292d" stroke-width="3.5" fill="none"/><path d="M128 12h8M128 38h8" stroke="#c98b3a" stroke-width="2.5"/></svg>`,
   usb: `<svg viewBox="0 0 140 50" aria-hidden="true"><rect x="4" y="17" width="22" height="16" rx="2" fill="#c3cad1" stroke="#8d959c"/><path d="M26 25 C 60 25, 80 25, 112 25" stroke="#7b838c" stroke-width="7"/><rect x="112" y="19" width="14" height="12" rx="2" fill="#c3cad1" stroke="#8d959c"/></svg>`,
   laptop: `<svg viewBox="0 0 120 70" aria-hidden="true"><rect x="22" y="8" width="76" height="46" rx="3" fill="#3b4652"/><rect x="27" y="13" width="66" height="36" fill="#6fa8dc"/><path d="M10 56 H110 L104 64 H16 Z" fill="#7c8894"/></svg>`,
@@ -389,11 +383,10 @@ const P = (icon, q, name, sub = '') => ({ icon, q, name, sub });
 const STEPS = [
   { n: 0, title: 'Las piezas', inv: true },
   { n: 1, title: 'Prepara la protoboard',
-    parts: [P(compIcon('bb'), '1×', 'Protoboard'), P(ICON.tape, '1×', 'Cinta adhesiva', 'para marcar el riel de abajo')],
+    parts: [P(compIcon('bb'), '1×', 'Protoboard')],
     html: `<ol>
-      <li>Pon la protoboard acostada, con la fila <b>a</b> arriba y el número <b>1 a la derecha</b>. En los rieles de arriba el <b>−</b> queda por fuera; en los de abajo, el <b>+</b>. Si la miras de pie con el 1 abajo, «arriba» es tu lado <b>derecho</b> y «abajo» tu lado izquierdo. Los dos rieles de arriba (<b>+</b> y <b>−</b>) llevarán los <b>5 V del USB</b>. Los dos de abajo llevarán los <b>5 V de la batería portátil</b>, solo para la bomba (a través del L298N).</li>
-      <li>Pega cinta sobre los rieles de abajo y escribe <b>BATERÍA</b>. Así no los confundes.</li>
-      <li>Mira las líneas roja y azul de los rieles. Si se cortan a la mitad, cada riel está partido en dos: pon un cable macho-macho que cruce el corte en <b>los cuatro rieles</b> (+ con +, − con −, del mismo lado).</li></ol>
+      <li>Pon la protoboard acostada, con la fila <b>a</b> arriba y el número <b>1 a la derecha</b>. En los rieles de arriba el <b>−</b> queda por fuera; en los de abajo, el <b>+</b>. Si la miras de pie con el 1 abajo, «arriba» es tu lado <b>derecho</b> y «abajo» tu lado izquierdo. Solo vas a usar los dos rieles de arriba (<b>+</b> y <b>−</b>): llevan los <b>5 V del USB</b>. Los rieles de abajo quedan libres: la bomba recibe los 5 V de la batería portátil directo en el L298N, sin pasar por la protoboard.</li>
+      <li>Mira las líneas roja y azul de los rieles de arriba. Si se cortan a la mitad, cada riel está partido en dos: pon un cable macho-macho que cruce el corte en <b>los dos rieles</b> (+ con +, − con −).</li></ol>
       <div class="warn"><b>Si saltas este puente, la mitad del montaje queda sin corriente.</b> Es fácil de pasar por alto: la LCD puede encender y el sensor ultrasónico no, solo porque quedaron en mitades distintas.</div>` },
   { n: 2, title: 'Ubica el ESP32',
     parts: [P(compIcon('esp'), '1×', 'ESP32 DevKit')],
@@ -422,20 +415,21 @@ const STEPS = [
     html: table([[COL.cyan, 'Cian', 'Sensor <span class="mono">S</span>', 'ESP32 <span class="mono">D34</span>'], [COL.magenta, 'Magenta', 'Sensor <span class="mono">+</span>', 'ESP32 <span class="mono">D25</span>'], [COL.black, 'Negro', 'Sensor <span class="mono">−</span>', 'Riel <b>−</b> de arriba']]) +
       `<div class="warn"><b>El + va al pin D25, no al riel.</b> El firmware enciende el sensor solo durante cada lectura para que no se corroa.</div>` },
   { n: 7, title: 'Conecta la bomba con el driver L298N',
-    parts: [P(compIcon('dr'), '1×', 'Driver L298N', 'módulo rojo con disipador'), P(compIcon('pu'), '1×', 'Mini bomba sumergible', 'con su manguera'), P(ICON.res, '1×', 'Resistencia', '1,5 kΩ (sirve de 1 a 10 kΩ)'), P(wireIcon('HM', COL.green), '3×', 'Cable hembra-macho'), P(wireIcon('MM', COL.orange), '3×', 'Cable macho-macho')],
+    parts: [P(compIcon('dr'), '1×', 'Driver L298N', 'módulo rojo con disipador'), P(compIcon('pu'), '1×', 'Mini bomba sumergible', 'con su manguera'), P(ICON.res, '1×', 'Resistencia', '1,5 kΩ (sirve de 1 a 10 kΩ)'), P(wireIcon('HM', COL.green), '3×', 'Cable hembra-macho'), P(wireIcon('MM', COL.orange), '1×', 'Cable macho-macho', 'corto, para el puente')],
     html: `<ol>
-      <li><b>Jumpers del L298N.</b> Saca el jumper <span class="mono">5V-EN</span> (junto a la bornera de 3 tornillos) y guárdalo. Deja puestos los de <span class="mono">ENA</span> y <span class="mono">ENB</span>. Con solo 5 V de entrada, el regulador de la placa no alcanza; por eso los 5 V entran por los dos tornillos.</li>
+      <li><b>Jumpers del L298N.</b> Saca el jumper <span class="mono">5V-EN</span> (junto a la bornera de 3 tornillos) y ponlo en <span class="mono">ENA</span>: los dos pines al lado de <span class="mono">IN1</span>. Con solo 5 V de entrada, el regulador de la placa no alcanza; por eso los 5 V entran directo por los tornillos. Si tu L298N ya trae un jumper en <span class="mono">ENA</span>, déjalo y guarda el de <span class="mono">5V-EN</span>. <span class="mono">ENB</span> no se usa.</li>
       <li><b>La bomba.</b> Tuerce las hebras de cada cable para que no se abran. Afloja los tornillos de <span class="mono">OUT1</span> y <span class="mono">OUT2</span>, mete el <b>rojo en OUT1</b> y el <b>negro en OUT2</b>, y aprieta. Tira suave: no deben salirse.</li>
-      <li><b>La resistencia</b>, en la mitad de abajo de la protoboard: de la <b>columna 28, fila j</b>, al riel <b>−</b> de abajo. Mantiene la bomba apagada mientras el ESP32 arranca.</li></ol>` +
-      table([[COL.green, 'Verde', 'ESP32 <span class="mono">D18</span>', 'Columna 28, fila f'], [COL.green, 'Verde', 'L298N <span class="mono">IN1</span>', 'Columna 28, fila h'], [COL.black, 'Negro', 'L298N <span class="mono">IN2</span>', 'Riel <b>−</b> de arriba'],
-        [COL.orange, 'Naranja', 'L298N, tornillo <span class="mono">12V</span>', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)'], [COL.black, 'Negro', 'L298N, tornillo <span class="mono">GND</span>', 'Riel <b>−</b> de abajo'], [COL.orange, 'Naranja', 'L298N, tornillo <span class="mono">5V</span>', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)']]) +
+      <li><b>El puente:</b> un cable macho-macho corto del tornillo <span class="mono">5V</span> al tornillo <span class="mono">12V</span>. El 12V alimenta la bomba y el 5V la placa; en el paso 11 los dos reciben los 5 V del UNO.</li>
+      <li><b>La resistencia</b>, en la mitad de arriba de la protoboard: de la <b>columna 28, fila a</b>, al riel <b>−</b> de arriba (el de más afuera), igual que R3. Mantiene la bomba apagada mientras el ESP32 arranca.</li></ol>` +
+      table([[COL.green, 'Verde', 'ESP32 <span class="mono">D18</span>', 'Columna 28, fila c'], [COL.green, 'Verde', 'L298N <span class="mono">IN1</span>', 'Columna 28, fila e'], [COL.black, 'Negro', 'L298N <span class="mono">IN2</span>', 'Riel <b>−</b> de arriba'],
+        [COL.orange, 'Naranja', 'L298N, tornillo <span class="mono">5V</span>', 'L298N, tornillo <span class="mono">12V</span>']]) +
       `<p>En los tornillos, mete la punta macho del cable y aprieta. <span class="mono">IN2</span> a tierra hace que la bomba gire siempre hacia el mismo lado; el ESP32 la prende y apaga solo con <span class="mono">IN1</span>.</p>
-       <div class="warn"><b>Los tornillos 12V y 5V van al riel BATERÍA, nunca al de arriba.</b> La bomba consume demasiado para el USB del laptop. Y la bomba <b>nunca funciona en seco</b>: se daña en segundos.</div>` },
+       <div class="warn"><b>Sin el jumper en ENA la bomba nunca parte</b>, aunque el ESP32 mande la señal. Ningún tornillo del L298N va al riel + de arriba: la bomba consume demasiado para el USB del laptop. Y la bomba <b>nunca funciona en seco</b>: se daña en segundos.</div>` },
   { n: 8, title: 'Une las dos tierras',
     parts: [P(wireIcon('MM', COL.black), '1×', 'Cable macho-macho', 'negro')],
-    html: table([[COL.black, 'Negro', 'Riel <b>−</b> de arriba', 'Riel <b>−</b> de abajo']]) +
-      `<p>Sin este cable el L298N no entiende la señal del ESP32: las dos fuentes necesitan la misma referencia de 0 V.</p>
-       <div class="warn"><b>Solo se unen los −.</b> Nunca pongas un cable entre el + de arriba y el + de abajo.</div>` },
+    html: table([[COL.black, 'Negro', 'Riel <b>−</b> de arriba', 'L298N, tornillo <span class="mono">GND</span>']]) +
+      `<p>Sin este cable el L298N no entiende la señal del ESP32: las dos fuentes necesitan la misma referencia de 0 V. En el tornillo GND quedarán dos cables: este y el del UNO (paso 11).</p>
+       <div class="warn"><b>Solo se unen las tierras.</b> Nunca pongas un cable entre el riel + de arriba y el L298N.</div>` },
   { n: 9, title: 'Conecta el relé (opcional)',
     parts: [P(compIcon('rl'), '1×', 'Relé 1 canal', 'reservado'), P(wireIcon('HH', COL.gray), '1×', 'Cable hembra-hembra'), P(wireIcon('HM', COL.red), '2×', 'Cable hembra-macho')],
     html: table([[COL.gray, 'Gris', 'Relé <span class="mono">IN</span> (o <span class="mono">S</span>)', 'ESP32 <span class="mono">D26</span>'], [COL.red, 'Rojo', 'Relé <span class="mono">VCC</span> (o <span class="mono">+</span>)', 'Riel <b>+</b> de arriba'], [COL.black, 'Negro', 'Relé <span class="mono">GND</span> (o <span class="mono">−</span>)', 'Riel <b>−</b> de arriba']]) +
@@ -443,16 +437,17 @@ const STEPS = [
   { n: 10, title: 'Revisa antes de enchufar',
     parts: [P(ICON.meter, '1×', 'Multímetro', 'si tienes; si no, revisa a la vista')],
     html: `<p>Con todo desenchufado, mide en continuidad (el modo que pita) entre los rieles marcados:</p>
-      <ul><li><b>+ de arriba con + de abajo:</b> <b>no</b> debe pitar.</li>
-      <li><b>Cualquier + con cualquier −:</b> <b>no</b> debe pitar.</li>
-      <li><b>− de arriba con − de abajo:</b> <b>sí</b> debe pitar (cable del paso 8).</li></ul>
-      <p>Sin multímetro, revisa a la vista que ningún cable vaya de un riel + a otro riel +, que el Echo pase por R1 (columna 40) antes de llegar a <span class="mono">D19</span> y que los tornillos 12V y 5V del L298N estén en el riel BATERÍA.</p>` },
-  { n: 11, title: 'Lleva la batería al riel de la bomba con el Arduino UNO',
+      <ul><li><b>+ de arriba con el tornillo 5V del L298N:</b> <b>no</b> debe pitar.</li>
+      <li><b>+ de arriba con − de arriba</b>, y <b>tornillo 5V con tornillo GND</b>: <b>no</b> debe pitar.</li>
+      <li><b>− de arriba con el tornillo GND del L298N:</b> <b>sí</b> debe pitar (cable del paso 8).</li></ul>
+      <p>Sin multímetro, revisa a la vista que ningún cable vaya del riel + de arriba al L298N, que el Echo pase por R1 (columna 40) antes de llegar a <span class="mono">D19</span> y que el jumper esté en <span class="mono">ENA</span>.</p>` },
+  { n: 11, title: 'Lleva la batería al L298N con el Arduino UNO',
     parts: [P(compIcon('uno'), '1×', 'Arduino UNO', 'solo como adaptador, sin programa'), P(ICON.usb, '1×', 'Cable USB del Arduino UNO', 'sin cortar'), P(wireIcon('MM', COL.orange), '2×', 'Cable macho-macho'), P(compIcon('pb'), '1×', 'Batería portátil', 'todavía sin conectar')],
     html: `<p>El UNO recibe los 5 V de la batería portátil por su USB y los entrega por su pin <span class="mono">5V</span>. No hace falta cargarle ningún programa.</p>` +
-      table([[COL.orange, 'Naranja', 'UNO, pin <span class="mono">5V</span> (zona POWER)', 'Riel <b>+</b> de abajo, el de afuera (BATERÍA)'], [COL.black, 'Negro', 'UNO, pin <span class="mono">GND</span> (al lado del 5V)', 'Riel <b>−</b> de abajo']]) +
-      `<p>Conecta el cable USB al UNO, pero <b>todavía no</b> a la batería portátil.</p>
-      <div class="warn"><b>Usa el pin 5V, no VIN ni 3.3V.</b> Y el 5V del UNO va solo al riel BATERÍA, nunca al riel donde está el <span class="mono">VIN</span> del ESP32: serían dos fuentes juntas. No uses la batería de 9 V.</div>` },
+      table([[COL.orange, 'Naranja', 'UNO, pin <span class="mono">5V</span> (zona POWER)', 'L298N, tornillo <span class="mono">5V</span> (junto al puente)'], [COL.black, 'Negro', 'UNO, pin <span class="mono">GND</span> (al lado del 5V)', 'L298N, tornillo <span class="mono">GND</span>']]) +
+      `<p>Van directo a los tornillos, sin pasar por la protoboard: en las pruebas, con los rieles de abajo la luz del L298N no encendía. Afloja el tornillo, mete la punta junto al cable que ya está y aprieta; tira suave para comprobar que no se sale.</p>
+      <p>Conecta el cable USB al UNO, pero <b>todavía no</b> a la batería portátil.</p>
+      <div class="warn"><b>Usa el pin 5V, no VIN ni 3.3V.</b> Y el 5V del UNO va solo al L298N, nunca al riel + de arriba, donde está el <span class="mono">VIN</span> del ESP32: serían dos fuentes juntas. No uses la batería de 9 V.</div>` },
   { n: 12, title: 'Primer encendido, solo con el laptop',
     parts: [P(ICON.usb, '1×', 'Cable USB del ESP32'), P(ICON.laptop, '1×', 'Laptop', 'con Arduino IDE 2')],
     html: `<ol>
@@ -465,9 +460,10 @@ const STEPS = [
     parts: [P(compIcon('pb'), '1×', 'Batería portátil'), P(compIcon('pu'), '1×', 'Mini bomba', 'en un recipiente con agua NO potable')],
     html: `<ol>
       <li>Pon la bomba en el fondo de un recipiente con agua <b>no potable</b>, completamente cubierta. Deja la punta de la manguera fuera del recipiente, sobre un vaso y <b>más alta que el nivel del agua</b>.</li>
-      <li>Enchufa el cable USB del Arduino UNO a la batería portátil. Se encienden las luces del UNO y del L298N.</li>
+      <li>Enchufa el cable USB del Arduino UNO a la batería portátil. Se encienden las luces del UNO y del L298N. Si la del L298N no prende, revisa los cables del paso 11 y aprieta sus tornillos.</li>
       <li>En el Monitor Serie escribe <span class="mono">open</span>: la bomba parte y sale agua por la manguera. Luego <span class="mono">close</span>: se detiene.</li>
       <li>Después de <span class="mono">close</span> el agua debe dejar de salir en uno o dos segundos. <b>Si sigue saliendo, es sifón:</b> la punta de la manguera quedó más abajo que el agua. Súbela.</li>
+      <li>Si la luz del L298N está encendida pero la bomba no parte con <span class="mono">open</span>, revisa el jumper en <span class="mono">ENA</span> y el puente 5V ↔ 12V.</li>
       <li>Si la bomba suena pero casi no empuja agua, puede estar girando al revés: cambia el rojo y el negro entre <span class="mono">OUT1</span> y <span class="mono">OUT2</span>.</li>
       <li><b>Prueba de apagado automático:</b> deja todo quieto 2–3 minutos y escribe <span class="mono">open</span>. Si la bomba no parte, la batería se apagó sola por bajo consumo: busca su modo de baja corriente.</li>
       <li>Si el UNO se apaga unos segundos al partir la bomba, saltó su fusible USB (unos 500 mA): revisa que nada trabe la bomba.</li></ol>
@@ -481,7 +477,7 @@ function inventory() {
     [compIcon('lcd'), '1', 'Pantalla LCD + driver I2C'], [compIcon('ws'), '1', 'Sensor de nivel de agua'], [compIcon('dr'), '1', 'Driver L298N'], [compIcon('pu'), '1', 'Mini bomba sumergible', 'con su manguera'],
     [compIcon('rl'), '1', 'Relé 1 canal', 'opcional'], [compIcon('pb'), '1', 'Batería portátil'], [ICON.usb, '1', 'Cable USB del ESP32'],
     [compIcon('uno'), '1', 'Arduino UNO', 'solo como adaptador de 5 V'], [ICON.usb, '1', 'Cable USB del Arduino UNO', 'sin cortar'], [wireIcon('HH', COL.blue), '6', 'Cables hembra-hembra'], [ICON.res, '4', 'Resistencias de 1,5 kΩ', 'marrón, verde, rojo (la cuarta puede ser de 1 a 10 kΩ)'],
-    [wireIcon('HM', COL.red), '14', 'Cables hembra-macho'], [wireIcon('MM', COL.black), '6', 'Cables macho-macho', 'más 4 si los rieles están cortados'], [ICON.tape, '1', 'Cinta adhesiva'],
+    [wireIcon('HM', COL.red), '14', 'Cables hembra-macho'], [wireIcon('MM', COL.black), '4', 'Cables macho-macho', 'más 2 si los rieles de arriba están cortados'],
     [ICON.meter, '1', 'Multímetro', 'recomendado'],
   ];
   return `<div class="grid-inv">${items.map(([i, q, n, sub]) => `<div class="inv">${i}<div class="q">${q}×</div><div class="n"><b>${n}</b>${sub || ''}</div></div>`).join('')}</div>
