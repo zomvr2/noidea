@@ -28,8 +28,9 @@ Cada hito termina en algo demostrable. Marcar `[x]` al completar.
 - [ ] Montar HC-SR04 (con divisor), sensor resistivo y LCD; calibrar
 - [ ] Ver el nivel real en el mapa
 
-## Hito 4 — Válvula con servo
-- [ ] Confirmar modelo de servo, acople con la llave, ángulos
+## Hito 4 — Bomba con L298N
+- [ ] Confirmar voltaje y consumo de la mini bomba; salida de la manguera sobre el nivel máximo (sin sifón).
+  La bomba del kit llegó dañada (2026-12-13): reemplazarla y repetir la prueba del paso 13 del manual
 - [ ] Calibrar caudal a 3 alturas y documentar el error
 - [ ] Probar cierres: STOP, cortar Wi-Fi (LINK_LOST), respaldo seco, tope 60 s
 

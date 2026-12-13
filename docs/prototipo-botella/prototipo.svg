@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="800" viewBox="0 0 1260 800" role="img" aria-labelledby="titulo descripcion" xml:lang="es">
+  <title id="titulo">Dispensador de mesa con botella PET</title>
+  <desc id="descripcion">Vistas frontal y lateral con cotas aproximadas. La botella se corta bajo el hombro. El ultrasónico mira hacia abajo y el sensor resistivo va junto a la pared. La manguera sale abajo, atraviesa la pinza del servo y desemboca sobre la bandeja frontal. La caja elevada queda atrás, con el LCD hacia el frente.</desc>
+  <defs>
+    <linearGradient id="agua" x2="0" y2="100%">
+      <stop stop-color="#b5ecf8"/>
+      <stop offset="1" stop-color="#5cc7e8"/>
+    </linearGradient>
+    <linearGradient id="caja" x2="0" y2="100%">
+      <stop stop-color="#edf6fc"/>
+      <stop offset="1" stop-color="#c8e0ee"/>
+    </linearGradient>
+    <linearGradient id="pantalla" x2="0" y2="100%">
+      <stop stop-color="#14405c"/>
+      <stop offset="1" stop-color="#0a263c"/>
+    </linearGradient>
+    <pattern id="rejilla" width="11" height="8" patternUnits="userSpaceOnUse">
+      <path d="M2 4h6" stroke="#71a4b9" stroke-width="2" stroke-linecap="round"/>
+    </pattern>
+    <marker id="flecha" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8" fill="none" stroke="#537891" stroke-width="1.2"/>
+    </marker>
+    <style>
+      text { font-family: "Aptos", "Segoe UI", sans-serif; fill: #15394f }
+      .titulo { font-size: 39px; font-weight: 700; letter-spacing: -.8px }
+      .subtitulo { font-size: 16px; fill: #4d6b7e }
+      .vista { font-size: 23px; font-weight: 700 }
+      .detalle { font-size: 14px; fill: #345d73 }
+      .cota { font-size: 13px; font-weight: 650; fill: #365e75 }
+      .medida { fill: none; stroke: #537891; stroke-width: 1.2; marker-start: url(#flecha); marker-end: url(#flecha) }
+      .guia { fill: none; stroke: #88a7b8; stroke-width: 1 }
+      .contorno { stroke: #3f718a; stroke-width: 1.8 }
+      .botella { fill: #f1fbff; fill-opacity: .72; stroke: #478aa4; stroke-width: 2 }
+      .marca { stroke: #237f9d; stroke-width: 1.4; stroke-dasharray: 5 4 }
+      .cable { fill: none; stroke: #52677d; stroke-width: 3; stroke-dasharray: 5 4; stroke-linecap: round }
+      .tubo { fill: none; stroke: #0985a4; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round }
+      .tubo-luz { fill: none; stroke: #91e4f2; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+      .llamada { fill: none; stroke: #456881; stroke-width: 1.3 }
+      .punto { fill: #215c7e; stroke: #fff; stroke-width: 1.5 }
+      .numero { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central }
+      .pieza { font-size: 15px; font-weight: 650 }
+    </style>
+    <circle id="punto" r="11" class="punto"/>
+    <path id="botella" d="M0 0h130v225q0 35-25 35H25Q0 260 0 225Z"/>
+    <clipPath id="interior"><use href="#botella"/></clipPath>
+    <g id="estanque">
+      <use href="#botella" class="botella"/>
+      <g clip-path="url(#interior)">
+        <path d="M0 126q24-8 48 0t49 0q18-6 33-1v136H0Z" fill="url(#agua)" opacity=".72"/>
+        <path d="M13 18v207M123 26v193" stroke="#fff" stroke-width="4" opacity=".8"/>
+        <path d="M0 70h130M0 200h130" class="marca"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="1260" height="800" fill="#f0f7fa"/>
+  <rect x="34" y="38" width="7" height="63" rx="3.5" fill="#1389ac"/>
+  <text x="57" y="71" class="titulo">Dispensador de mesa con botella PET</text>
+  <text x="58" y="100" class="subtitulo">San Pietro de 500 mL · Cotas en mm · Medidas preliminares</text>
+  <rect x="34" y="126" width="574" height="539" rx="19" fill="#fff" stroke="#d3e5ee"/>
+  <rect x="631" y="126" width="595" height="539" rx="19" fill="#fff" stroke="#d3e5ee"/>
+  <text x="57" y="164" class="vista">Vista frontal</text>
+  <text x="654" y="164" class="vista">Vista lateral izquierda</text>
+  <text x="654" y="187" class="detalle">Frente a la izquierda · torre al fondo · pinza abierta</text>
+
+  <g aria-label="Vista frontal">
+    <rect x="72" y="600" width="480" height="13" rx="4" fill="#a7c4d3" class="contorno"/>
+    <rect x="84" y="613" width="27" height="6" rx="2" fill="#55768a"/>
+    <rect x="512" y="613" width="27" height="6" rx="2" fill="#55768a"/>
+    <path d="M379 520v80m139-80v80" stroke="#688da4" stroke-width="12"/>
+    <rect x="348" y="320" width="200" height="200" rx="14" fill="url(#caja)" class="contorno"/>
+    <rect x="362" y="337" width="172" height="72" rx="9" fill="#3d687f"/>
+    <rect x="369" y="344" width="158" height="58" rx="5" fill="url(#pantalla)"/>
+    <text x="381" y="366" font-size="13" style="fill:#b9f3fa">NIVEL</text>
+    <text x="381" y="388" font-size="16" font-weight="700" style="fill:#b9f3fa">≈ 0,1 L</text>
+    <path d="M501 367v20m-8-12v12m-8-5v5" stroke="#65d4e5" stroke-width="3" stroke-linecap="round"/>
+    <path d="M371 495h28m7 0h28m7 0h28m7 0h28m7 0h14" stroke="#789db1" stroke-width="3" stroke-linecap="round"/>
+    <rect x="160" y="478" width="112" height="122" rx="6" fill="url(#caja)" class="contorno"/>
+    <rect x="134" y="466" width="164" height="13" rx="5" fill="#a9c9d9" class="contorno"/>
+    <use href="#estanque" x="151" y="210"/>
+    <path d="M150 445h132" stroke="#3489ad" stroke-width="8" opacity=".68"/>
+    <path d="M245 204h7q58 0 72 82l4 63q3 29 12 29t8-23" class="cable"/>
+    <path d="M170 206h92v-5q0-17-17-17h-58q-17 0-17 17z" fill="#d3e6f1" class="contorno"/>
+    <rect x="172" y="197" width="88" height="4" rx="2" fill="#2d728a"/>
+    <path d="M174 201h32v9h-32zm52 0h32v9h-32z" fill="#a8c7d7" class="contorno"/>
+    <rect x="142" y="203" width="148" height="14" rx="5" fill="#186689"/>
+    <path d="M174 210h32m20 0h32" stroke="#c1d6e0" stroke-width="3"/>
+    <path d="M191 215v43m51-43v43" class="guia" stroke-dasharray="4 3" marker-end="url(#flecha)"/>
+    <rect x="158" y="351" width="116" height="45" rx="5" fill="#fff" stroke="#6fa8ba"/>
+    <text x="216" y="370" font-size="12" font-weight="750" text-anchor="middle">NO POTABLE –</text>
+    <text x="216" y="386" font-size="12" font-weight="750" text-anchor="middle">PRUEBAS</text>
+    <circle cx="216" cy="420" r="12" fill="#e8f5fa" class="contorno"/>
+    <path d="M216 420v108" class="tubo"/>
+    <path d="M216 420v108" class="tubo-luz"/>
+    <path d="M181 482h81v35h-81z" fill="#edf5fa" class="contorno"/>
+    <path d="M216 482v35" stroke="#0985a4" stroke-width="7"/>
+    <rect x="190" y="488" width="12" height="23" rx="3" fill="#4d7992"/>
+    <rect x="234" y="488" width="21" height="23" rx="4" fill="#28629d"/>
+    <path d="M241 501h-12v-12" fill="none" stroke="#173a5e" stroke-width="4" stroke-linecap="round"/>
+    <path d="M216 540q-10 12 0 16 10-4 0-16Z" fill="#4baecc"/>
+    <rect x="147" y="570" width="138" height="28" rx="6" fill="#c1e0ec" class="contorno"/>
+    <rect x="155" y="574" width="122" height="12" rx="3" fill="url(#rejilla)"/>
+
+    <path d="M142 203h-23m32 77h-32" class="guia"/>
+    <path d="M126 210v70" class="medida"/>
+    <text x="112" y="244" text-anchor="end" class="cota">≈35</text>
+    <text x="112" y="261" text-anchor="end" class="cota">mín. 30</text>
+    <path d="M151 210h-14m14 260h-14" class="guia"/>
+    <path d="M137 211v258" class="medida" opacity=".6"/>
+    <text x="123" y="405" class="cota" text-anchor="end">≈130</text>
+    <path d="M151 216v20m130-20v20" class="guia"/>
+    <path d="M152 232h128" class="medida"/>
+    <rect x="188" y="221" width="56" height="20" rx="4" fill="#f5fbfd"/>
+    <text x="216" y="235" class="cota" text-anchor="middle">Ø ≈65</text>
+    <path d="M72 617v26m480-26v26" class="guia"/>
+    <path d="M73 639h478" class="medida"/>
+    <rect x="290" y="629" width="44" height="19" rx="3" fill="#fff"/>
+    <text x="312" y="644" class="cota" text-anchor="middle">240</text>
+
+    <path d="M298 194h-32M562 350l-19 7M303 586h-18M303 548l-27-38" class="llamada"/>
+    <use href="#punto" x="309" y="194"/><text class="numero" x="309" y="194">1</text>
+    <use href="#punto" x="573" y="349"/><text class="numero" x="573" y="349">6</text>
+    <use href="#punto" x="314" y="586"/><text class="numero" x="314" y="586">5</text>
+    <use href="#punto" x="313" y="552"/><text class="numero" x="313" y="552">8</text>
+  </g>
+
+  <g aria-label="Vista lateral izquierda">
+    <rect x="700" y="600" width="440" height="13" rx="4" fill="#a7c4d3" class="contorno"/>
+    <rect x="712" y="613" width="27" height="6" rx="2" fill="#55768a"/>
+    <rect x="1100" y="613" width="27" height="6" rx="2" fill="#55768a"/>
+    <path d="M1002 520v80m102-80v80" stroke="#688da4" stroke-width="12"/>
+    <rect x="984" y="320" width="140" height="200" rx="14" fill="url(#caja)" class="contorno"/>
+    <rect x="979" y="337" width="10" height="72" rx="3" fill="#3d687f"/>
+    <rect x="1004" y="346" width="101" height="152" rx="7" fill="#f5fbfd" stroke="#789db1" stroke-dasharray="4 3"/>
+    <rect x="1013" y="360" width="83" height="39" rx="4" fill="#d9e6eb"/>
+    <rect x="1037" y="368" width="35" height="23" rx="4" fill="#397b94"/>
+    <text x="1054" y="416" class="detalle" text-anchor="middle">ESP32</text>
+    <rect x="1015" y="438" width="79" height="25" rx="5" fill="#9cbacc"/>
+    <text x="1054" y="484" class="detalle" text-anchor="middle">Power bank</text>
+    <path d="M899 198h28q31 0 31 65v81q0 35 13 35 11 0 13-27" class="cable"/>
+    <circle cx="985" cy="350" r="5" fill="#6e8ba0"/>
+    <rect x="827" y="478" width="91" height="122" rx="6" fill="url(#caja)" class="contorno"/>
+    <rect x="792" y="466" width="161" height="13" rx="5" fill="#a9c9d9" class="contorno"/>
+    <use href="#estanque" x="808" y="210"/>
+    <path d="M808 445h130" stroke="#3489ad" stroke-width="8" opacity=".68"/>
+    <path d="M851 206h44v-6q0-16-15-16h-14q-15 0-15 16z" fill="#d3e6f1" class="contorno"/>
+    <rect x="799" y="203" width="148" height="14" rx="5" fill="#186689"/>
+    <path d="M857 210h32" stroke="#c1d6e0" stroke-width="3"/>
+    <path d="M873 217v55m-7-54-12 45m26-45 12 45" class="guia" stroke-dasharray="4 3"/>
+    <path d="M929 211v164" class="cable"/>
+    <rect x="921" y="372" width="12" height="58" rx="3" fill="#ae654f" stroke="#74483b"/>
+    <path d="M924 386v39m3-39v39m3-39v39" stroke="#f5c6a0" stroke-width="1"/>
+    <path d="M817 420h-23" stroke="#4f788b" stroke-width="14" stroke-linecap="round"/>
+    <path d="M797 420h-7q-16 0-16 16v92" class="tubo"/>
+    <path d="M797 420h-7q-16 0-16 16v92" class="tubo-luz"/>
+    <path d="M804 509h25" stroke="#688da4" stroke-width="7"/>
+    <rect x="742" y="469" width="65" height="48" rx="6" fill="#edf5fa" class="contorno"/>
+    <path d="M774 470v46" stroke="#0985a4" stroke-width="7"/>
+    <rect x="756" y="481" width="9" height="26" rx="3" fill="#4d7992"/>
+    <rect x="785" y="481" width="16" height="26" rx="4" fill="#28629d"/>
+    <path d="M792 497h-9v-12" fill="none" stroke="#173a5e" stroke-width="4" stroke-linecap="round"/>
+    <path d="M774 540q-10 12 0 16 10-4 0-16Z" fill="#4baecc"/>
+    <rect x="710" y="570" width="105" height="28" rx="6" fill="#c1e0ec" class="contorno"/>
+    <rect x="718" y="574" width="89" height="12" rx="3" fill="url(#rejilla)"/>
+    <text x="841" y="271" class="cota">Máximo</text>
+    <text x="837" y="402" class="cota">Mínimo útil</text>
+    <path d="M939 430h14m-14 40h14" class="guia"/>
+    <path d="M951 431v38" class="medida"/>
+    <text x="958" y="458" class="cota">≈20</text>
+    <path d="M807 420h11m-11 50h11" class="guia"/>
+    <path d="M815 421v48" class="medida"/>
+    <text x="822" y="451" class="cota">≈25</text>
+    <path d="M919 470h35m-35 130h35" class="guia"/>
+    <path d="M945 471v128" class="medida"/>
+    <text x="953" y="539" class="cota">65</text>
+    <path d="M1125 520h30m-17 80h17" class="guia"/>
+    <path d="M1148 521v78" class="medida"/>
+    <text x="1156" y="563" class="cota">40</text>
+    <path d="M700 617v26m440-26v26" class="guia"/>
+    <path d="M701 639h438" class="medida"/>
+    <rect x="898" y="629" width="44" height="19" rx="3" fill="#fff"/>
+    <text x="920" y="644" class="cota" text-anchor="middle">220</text>
+
+    <path d="M974 411l-40-21M736 407l52 12M721 486l21 5M976 289l-18 35" class="llamada"/>
+    <use href="#punto" x="983" y="415"/><text class="numero" x="983" y="415">2</text>
+    <use href="#punto" x="725" y="404"/><text class="numero" x="725" y="404">3</text>
+    <use href="#punto" x="710" y="485"/><text class="numero" x="710" y="485">4</text>
+    <use href="#punto" x="982" y="279"/><text class="numero" x="982" y="279">7</text>
+  </g>
+
+  <rect x="34" y="683" width="1192" height="87" rx="14" fill="#e3f1f7"/>
+  <g transform="translate(59 710)"><use href="#punto"/><text class="numero">1</text><text x="19" y="5" class="pieza">Tapa y HC-SR04</text></g>
+  <g transform="translate(357 710)"><use href="#punto"/><text class="numero">2</text><text x="19" y="5" class="pieza">Sensor resistivo</text></g>
+  <g transform="translate(655 710)"><use href="#punto"/><text class="numero">3</text><text x="19" y="5" class="pieza">Pasamuros y manguera</text></g>
+  <g transform="translate(953 710)"><use href="#punto"/><text class="numero">4</text><text x="19" y="5" class="pieza">Pinza con servo SG90</text></g>
+  <g transform="translate(59 743)"><use href="#punto"/><text class="numero">5</text><text x="19" y="5" class="pieza">Bandeja extraíble</text></g>
+  <g transform="translate(357 743)"><use href="#punto"/><text class="numero">6</text><text x="19" y="5" class="pieza">Torre seca y LCD</text></g>
+  <g transform="translate(655 743)"><use href="#punto"/><text class="numero">7</text><text x="19" y="5" class="pieza">Bucle de goteo</text></g>
+  <g transform="translate(953 743)"><use href="#punto"/><text class="numero">8</text><text x="19" y="5" class="pieza">Pedestal y base</text></g>
+</svg>

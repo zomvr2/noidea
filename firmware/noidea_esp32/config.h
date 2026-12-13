@@ -2,12 +2,12 @@
 #pragma once
 
 // ---- Versión ----------------------------------------------------------------
-#define FW_VERSION "0.2.0"
+#define FW_VERSION "0.3.0"
 #define PROTO_VERSION 2  // Debe coincidir con PROTOCOL_VERSION en packages/shared
 
 // ---- Pines (ESP32 DevKit WROOM-32) ------------------------------------------
 // Evitar: GPIO 0, 2, 12, 15 (arranque), 6-11 (flash) y ADC2 (no funciona con Wi-Fi).
-#define PIN_SERVO 18         // señal del servo (servo alimentado con 5V externo, GND común)
+#define PIN_PUMP 18          // IN1 del L298N (IN2 a GND, pull-down a GND). HIGH = bomba encendida
 #define PIN_US_TRIG 23       // HC-SR04 TRIG (3,3 V basta para disparar)
 #define PIN_US_ECHO 19       // HC-SR04 ECHO -> DIVISOR 1k/2k (5 V -> 3,3 V). ¡Obligatorio!
 #define PIN_BACKUP_POWER 25  // + del sensor resistivo (se energiza solo al leer)
@@ -22,12 +22,6 @@
 #define LCD_ADDRESS 0x27  // si no muestra nada, probar 0x3F (ver tools/i2c_scanner)
 #define LCD_COLS 16
 #define LCD_ROWS 2
-
-// ---- Servo (válvula) --------------------------------------------------------
-#define SERVO_CLOSED_DEG 0
-#define SERVO_OPEN_DEG 90
-#define SERVO_MIN_US 500
-#define SERVO_MAX_US 2400
 
 // ---- Tiempos (deben coincidir con packages/shared) --------------------------
 #define MAX_OPEN_MS 60000UL
@@ -47,4 +41,4 @@
 
 // ---- Sensor resistivo de respaldo (ADC 12 bits: 0-4095) ---------------------
 // Lectura menor al umbral = punta seca = nivel crítico. Calibrar en seco y sumergido.
-#define BACKUP_DRY_THRESHOLD 1200
+#define BACKUP_DRY_THRESHOLD 600

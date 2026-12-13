@@ -7,7 +7,7 @@
 | App (`app/`) | Teléfono (Android; development build) | Login, mapa de estanques, NFC + GPS, retiros |
 | API (`api/`) | Vercel (funciones Node 24, Fluid compute) | Reglas de negocio, órdenes al ESP32, telemetría |
 | Supabase | Nube | Postgres + RLS, Auth, Realtime |
-| Dispensador (`firmware/noidea_esp32`) | ESP32 DevKit por Wi-Fi | Sensores, servo-válvula, LCD, seguridad local |
+| Dispensador (`firmware/noidea_esp32`) | ESP32 DevKit por Wi-Fi | Sensores, bomba (L298N), LCD, seguridad local |
 
 ### Por qué este reparto
 
@@ -57,11 +57,11 @@ App            API (Vercel)                     Supabase                        
  | NFC tagUid    |                                 |                               |
  |-POST /withdrawals->| rpc authorize_withdrawal -->| reserva saldo (transacción)  |
  |               |-- Broadcast OPEN firmado ------>|------ canal device:<id> ----->| verifica HMAC, ts, id
- |               |                                 |<----- POST /device/events ACK-| servo abre
+ |               |                                 |<----- POST /device/events ACK-| bomba ON
  |               |<-- (espera ACK hasta 8 s) ------| start_withdrawal              |
  |<-- 201 dispensing                               |<----- RUN cada 2 s -----------|
  |<== Realtime: withdrawals.progress_ms ===========|                               |
- |               |                                 |<----- DONE ms=... r=TARGET ---| servo cierra
+ |               |                                 |<----- DONE ms=... r=TARGET ---| bomba OFF
  |               |  entregado ≈ ms × caudal        | finish_withdrawal: descuenta  |
  |<== Realtime: withdrawal completed ==============|                               |
 ```

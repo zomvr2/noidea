@@ -29,7 +29,7 @@ No es una instalación real: el objetivo es demostrar que app móvil, nube y dis
   por NFC + GPS (admin), retiros.
 - **API** (Vercel, Hono): reglas de negocio. Autoriza retiros, envía órdenes al ESP32, recibe su telemetría.
 - **Supabase**: Postgres (datos y funciones transaccionales de saldo), Auth, Realtime.
-- **ESP32 DevKit (WROOM-32)**: sensores, servo-válvula, LCD y seguridad local. Conectado por Wi-Fi; ya no hay PC
+- **ESP32 DevKit (WROOM-32)**: sensores, mini bomba (vía L298N), LCD y seguridad local. Conectado por Wi-Fi; ya no hay PC
   ni cable USB en el flujo.
 
 Detalle en [docs/arquitectura.md](docs/arquitectura.md).
@@ -82,9 +82,12 @@ El prototipo **no tiene caudalímetro ni electroválvula**. Por lo tanto:
 ## Hardware
 
 ESP32 DevKit (WROOM-32) + componentes del kit KA-23: **HC-SR04** (nivel continuo), **sensor de nivel resistivo**
-(respaldo de nivel crítico), **servomotor** sobre una llave pequeña (modelo por confirmar, se asume SG90),
+(respaldo de nivel crítico), **mini bomba sumergible** con driver **L298N** (`IN1` en GPIO 18; la bomba no cierra el paso: salida de la
+manguera sobre el nivel máximo para evitar sifón),
 **LCD 16x2 + driver I2C**. Reservado: **relé** (futura electroválvula). Etiqueta del estanque: tarjeta/llavero RFID
-del kit (la lee el NFC del teléfono). El Arduino Uno del kit ya no se usa.
+del kit (la lee el NFC del teléfono). El Arduino Uno del kit solo reparte 5 V a la bomba: sin programa, con sus
+pines `5V`/`GND` directo a los tornillos del L298N. **L298N: jumper en `ENA` obligatorio** (sin él la bomba no
+parte).
 **El ESP32 es de 3,3 V:** el ECHO del HC-SR04 va con divisor de tensión. Pines, cableado y calibración:
 [docs/hardware.md](docs/hardware.md).
 
@@ -107,7 +110,7 @@ Despliegue: proyecto Vercel con Root Directory `api`; variables `SUPABASE_URL` y
 
 App nativa: MapLibre y NFC no funcionan en Expo Go → `npx expo run:android` (o EAS development build).
 
-Firmware: Arduino IDE 2, placa "ESP32 Dev Module" (core esp32 3.x), librerías ESP32Servo, LiquidCrystal I2C,
+Firmware: Arduino IDE 2, placa "ESP32 Dev Module" (core esp32 3.x), librerías LiquidCrystal I2C,
 WebSockets (Markus Sattler) y ArduinoJson 7. Copiar `secrets.example.h` a `secrets.h`. Con CLI:
 
 ```bash
@@ -144,7 +147,7 @@ pídela al usuario y continúa con lo que no dependa de ella.
    ```bash
    arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
    arduino-cli core update-index && arduino-cli core install esp32:esp32
-   arduino-cli lib install ESP32Servo "LiquidCrystal I2C" WebSockets ArduinoJson
+   arduino-cli lib install "LiquidCrystal I2C" WebSockets ArduinoJson
    arduino-cli compile --fqbn esp32:esp32:esp32 firmware/noidea_esp32
    arduino-cli compile --fqbn esp32:esp32:esp32 firmware/tools/i2c_scanner
    ```
@@ -162,6 +165,39 @@ pídela al usuario y continúa con lo que no dependa de ella.
 
 Lo que un agente **no** puede hacer por el usuario: armar el circuito, conectar la placa, crear cuentas, ni obtener
 claves que nadie le dio. Dilo claramente en el resumen final.
+
+## Probar el hardware conectado (para agentes IA)
+
+Con la placa conectada al PC, un agente puede accionar la bomba y leer los sensores por el puerto serie.
+
+1. **Identifica los puertos** (Windows: `Get-PnpDevice -PresentOnly -Class Ports`). El ESP32 es el
+   **Silicon Labs CP210x**. El Arduino UNO es el **CH340**: no lo toques, no lleva programa. Los
+   «Standard Serial over Bluetooth» no son placas. Para confirmar el ESP32, usa `esptool --port COMx flash-id`.
+2. **Mira qué programa tiene la placa antes de flashear.** Abre el puerto a 115200 con **DTR y RTS apagados**:
+   así no se reinicia ni corta la bomba. Si cada 2 s llega `d=… respaldo=… bomba=…`, está el banco de pruebas
+   (`firmware/wokwi/sketch.ino`). Si responde a `status` con `wifi=… link=…`, está el firmware principal.
+3. **Banco de pruebas:** comandos `open`, `close`, `level` y `relay-test`. `open` **no tiene apagado automático**.
+   Siempre manda `close` en un `finally`. Antes, comprueba que `respaldo` esté sobre el umbral (`BACKUP_DRY_THRESHOLD`).
+   Si el usuario pide dejar la bomba encendida, avísale que nada la apaga sola.
+
+   ```powershell
+   $p = New-Object System.IO.Ports.SerialPort 'COM11',115200; $p.DtrEnable=$false; $p.RtsEnable=$false; $p.Open()
+   try { Start-Sleep 3; $null=$p.ReadExisting(); try { $p.Write("open`n"); Start-Sleep 3 } finally { $p.Write("close`n") }
+         Start-Sleep 2; $p.ReadExisting() } finally { $p.Close() }
+   ```
+
+4. **Solo ves el estado del pin, no la bomba.** `bomba=ON` significa que GPIO 18 subió. Si giró o salió agua lo
+   confirma el usuario: pregúntale en vez de decir «funciona». Si no parte, sigue la tabla
+   «Diagnóstico: la bomba no parte» de [docs/hardware.md](docs/hardware.md).
+5. **No fabriques un `OPEN` firmado a mano** por Realtime. Su `id` queda guardado como `lastOpenId` en la memoria de
+   la placa, y los retiros reales con un id menor se ignoran sin aviso. La prueba de punta a punta es un retiro real
+   desde la app o la API.
+6. Mientras el agente usa el puerto, el usuario no debe abrir el Monitor Serie del IDE: el puerto queda ocupado y la
+   placa se reinicia.
+
+**Guiar al usuario en el armado:** suele no saber de electrónica. Da tablas «Cable | Desde | Hasta» con los nombres
+impresos en las placas (`3V3`, `IN1`, tornillo `5V`) y una prueba por mensaje, con qué esperar en cada caso. Si un
+paso del manual resultó mal, corrige `docs/manual-armado.html` y `docs/hardware.md` en el mismo cambio.
 
 ## Convenciones
 
@@ -185,9 +221,10 @@ claves que nadie le dio. Dilo claramente en el resumen final.
 
 ## Seguridad física del prototipo
 
-- Servo con fuente 5 V externa (≥1 A) y GND común con el ESP32; nunca desde el pin 3V3.
+- L298N y bomba con fuente 5 V externa (≥1 A) y GND común con el ESP32; nunca desde el pin 3V3. La bomba nunca
+  funciona en seco ni con agua de consumo.
 - ECHO del HC-SR04 (5 V) siempre con divisor 1 kΩ / 2 kΩ hacia el GPIO 19.
-- No conectar la batería de 9 V directo al servo ni al relé.
+- No conectar la batería de 9 V directo a la bomba ni al relé.
 - El firmware cierra la válvula ante: tiempo cumplido, `STOP`, enlace Realtime caído 3 s, respaldo seco o tope de
   60 s. Ninguna de estas protecciones se debe quitar.
 

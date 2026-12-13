@@ -50,7 +50,7 @@ export function closeReasonText(reason: string | null): string | null {
     const nak: Record<string, string> = {
       NAK_BUSY: "El dispensador estaba ocupado con otro retiro.",
       NAK_LOW_LEVEL: "El dispensador detectó el estanque casi vacío y no abrió.",
-      NAK_MAX_MS: "La cantidad supera el tiempo máximo de apertura.",
+      NAK_MAX_MS: "La cantidad supera el tiempo máximo de bombeo.",
       NAK_BAD_ARGS: "El dispensador rechazó la orden.",
     };
     return nak[reason] ?? "El dispensador rechazó la orden.";
@@ -58,8 +58,8 @@ export function closeReasonText(reason: string | null): string | null {
   const texts: Record<string, string> = {
     TARGET: "Se entregó la cantidad pedida.",
     STOP: "Detuviste el retiro.",
-    LINK_LOST: "El dispensador perdió la conexión y cerró la válvula por seguridad.",
-    LOW_LEVEL: "El estanque llegó a nivel crítico y la válvula se cerró por seguridad.",
+    LINK_LOST: "El dispensador perdió la conexión y apagó la bomba por seguridad.",
+    LOW_LEVEL: "El estanque llegó a nivel crítico y la bomba se apagó por seguridad.",
     MAX_MS: "Se alcanzó el tope de seguridad de 60 s.",
     NO_ACK: "El dispensador no respondió a tiempo. No se descontó nada.",
     SEND_FAILED: "No se pudo enviar la orden al dispensador. No se descontó nada.",
