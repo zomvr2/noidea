@@ -171,7 +171,19 @@ static void httpTask(void *) {
     http.addHeader("X-Timestamp", ts);
     http.addHeader("X-Signature", sig);
     int code = http.POST((uint8_t *)o.body, strlen(o.body));
-    if (code != 204) Serial.printf("[http] %s -> %d %s\n", o.path, code, http.getString().c_str());
+    if (code == 200 && strcmp(o.path, "telemetry") == 0) {
+      // Nivel calculado por la API (misma calibración que la app). Solo se usa para la LCD.
+      JsonDocument doc;
+      if (deserializeJson(doc, http.getStream()) == DeserializationError::Ok) {
+        Command c = {};
+        c.type = CMD_LEVEL;
+        c.row = doc["percent"].isNull() ? 0 : 1;  // 1 = trae porcentaje
+        c.ms = (uint32_t)lroundf((doc["percent"] | 0.0f) * 10.0f);  // porcentaje × 10
+        xQueueSend(cmdQueue, &c, 0);
+      }
+    } else if (code != 204 && code != 200) {
+      Serial.printf("[http] %s -> %d %s\n", o.path, code, http.getString().c_str());
+    }
     http.end();
   }
 }

@@ -386,6 +386,16 @@ export interface DeviceTelemetry {
   rssi: number;
 }
 
+/**
+ * Respuesta 200 de POST /api/device/telemetry: el nivel que calculó la API con la calibración del estanque
+ * (el mismo que ve la app). El firmware lo muestra en la LCD; null si no hubo lectura válida.
+ * Compatible hacia atrás: un firmware antiguo espera 204 y solo registra el código distinto.
+ */
+export interface DeviceTelemetryResponse {
+  percent: number | null;
+  volumeL: number | null;
+}
+
 export type CloseReason = "TARGET" | "STOP" | "LINK_LOST" | "LOW_LEVEL" | "MAX_MS";
 export type NakReason = "BUSY" | "BAD_ARGS" | "MAX_MS" | "LOW_LEVEL" | "NOT_ACTIVE" | "BAD_SIG" | "STALE";
 

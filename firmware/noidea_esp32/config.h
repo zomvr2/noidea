@@ -2,7 +2,7 @@
 #pragma once
 
 // ---- Versión ----------------------------------------------------------------
-#define FW_VERSION "0.3.0"
+#define FW_VERSION "0.3.1"
 #define PROTO_VERSION 2  // Debe coincidir con PROTOCOL_VERSION en packages/shared
 
 // ---- Pines (ESP32 DevKit WROOM-32) ------------------------------------------
@@ -22,6 +22,16 @@
 #define LCD_ADDRESS 0x27  // si no muestra nada, probar 0x3F (ver tools/i2c_scanner)
 #define LCD_COLS 16
 #define LCD_ROWS 2
+#define LCD_STATUS_MS 1000UL      // refresco de la fila 1 (estado de conexión)
+#define LCD_OVERRIDE_MS 30000UL   // un texto enviado por la API (orden LCD) se muestra 30 s y vuelve el automático
+#define LCD_BAR_CELLS 10          // celdas de la barra de nivel (fila 2); el resto muestra "~NN%"
+
+// Barra de nivel en la LCD: muestra el porcentaje que la API calcula con la calibración del estanque (tabla
+// tanks), el mismo de la app; llega en la respuesta a la telemetría. Si la API no respondió en
+// LEVEL_CLOUD_MAX_AGE_MS, se usa una estimación local con estos dos valores (copiar los de tanks).
+#define LEVEL_CLOUD_MAX_AGE_MS 35000UL
+#define LEVEL_EMPTY_MM 250        // = tanks.empty_distance_mm (respaldo sin red)
+#define LEVEL_FULL_MM 60          // = tanks.full_distance_mm (respaldo sin red)
 
 // ---- Tiempos (deben coincidir con packages/shared) --------------------------
 #define MAX_OPEN_MS 60000UL

@@ -41,6 +41,16 @@ Cabeceras: `X-Device-Id`, `X-Timestamp` (segundos Unix), `X-Signature = HMAC(sec
 
 `distanceMm: null` + `error: "NO_ECHO"` si el HC-SR04 no respondió. `backupRaw` es el ADC de 12 bits (0–4095).
 
+Respuesta `200` (`DeviceTelemetryResponse`): el nivel estimado con la calibración del estanque, el mismo que ve la app.
+El firmware (≥ 0.3.1) lo muestra en la barra de la LCD; no se usa para ninguna decisión de seguridad.
+
+```json
+{ "percent": 26.3, "volumeL": 2.1 }
+```
+
+Ambos `null` si no hubo lectura válida. Compatible hacia atrás: un firmware anterior esperaba `204` y solo registra el
+código distinto en el Monitor Serie.
+
 ### `POST /api/device/events`
 
 | Evento | Cuándo |
