@@ -73,6 +73,19 @@ bomba sumergida:
 `IN2` a GND) GPIO 18 sube y baja bien, pero la mini bomba del kit no partió en ninguna prueba, ni conectada directo a
 5 V: **está dañada** y se reemplaza por otra de 3–6 V. HC-SR04, sensor de agua y LCD responden en el banco de pruebas.
 
+## Pantalla LCD (firmware 0.3.1)
+
+| Fila | Muestra |
+|---|---|
+| 1 | Conexión: `WiFi OK  Nube OK`, `WiFi OK  Nube --` (sin enlace Realtime) o `WiFi --  Nube --` |
+| 2 | Barra de nivel de 10 celdas y `~NN%`; `Nivel critico!` si el respaldo está seco; `Nivel: sin dato` si el HC-SR04 no responde; `Entregando agua` con la bomba encendida |
+
+- La barra se actualiza con la telemetría (cada 10 s) y muestra el **mismo porcentaje que la app**: lo calcula la
+  API con la calibración del estanque (tabla `tanks`) y lo devuelve en la respuesta a la telemetría. Es estimado (`~`).
+- Si la API no respondió en 35 s (sin red), usa una estimación local con `LEVEL_EMPTY_MM` / `LEVEL_FULL_MM`
+  (config.h), que deben copiar los valores de `tanks`.
+- Una orden `LCD` firmada de la API tapa su fila durante `LCD_OVERRIDE_MS` (30 s); después vuelve lo automático.
+
 ## Montaje mecánico sugerido
 
 - **Estanque:** recipiente de paredes rectas, 5–10 L. HC-SR04 en la tapa mirando hacia abajo, ≥ 3 cm sobre el nivel
@@ -92,7 +105,8 @@ La calibración del estanque vive en la tabla `tanks` (`capacity_l`, `empty_dist
 `flow_lps`, `critical_percent`). Para leer valores en banco: Monitor Serie a 115200, comando `level`.
 
 1. **Nivel:** anotar `d` con el estanque vacío y lleno → `empty_distance_mm` / `full_distance_mm`; medir con jarro
-   graduado la capacidad entre ambos → `capacity_l`.
+   graduado la capacidad entre ambos → `capacity_l`. Copiar los mismos dos valores en `LEVEL_EMPTY_MM` /
+   `LEVEL_FULL_MM` (config.h): los usa la barra de la LCD.
 2. **Respaldo:** leer el valor en seco y sumergido; fijar `BACKUP_DRY_THRESHOLD` (config.h) entre ambos.
 3. **Caudal:** con el banco de pruebas (`firmware/wokwi/sketch.ino`), `open`, 10 s, `close`, y medir lo recolectado
    (3 veces) → `flow_lps`. Repetir casi lleno y casi vacío: la altura que sube el agua y el voltaje de la batería

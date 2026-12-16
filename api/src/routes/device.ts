@@ -1,4 +1,4 @@
-import { PROTOCOL_VERSION } from "@noidea/shared";
+import { type DeviceTelemetryResponse, PROTOCOL_VERSION } from "@noidea/shared";
 import { Hono } from "hono";
 import { z } from "zod";
 import { stopTankDevice } from "../lib/commands.js";
@@ -88,7 +88,9 @@ device.post("/telemetry", async (c) => {
 
   await db().from("devices").update({ fw_version: t.fw, last_seen_at: new Date().toISOString() }).eq("id", dev.id);
   await db().rpc("expire_stale_withdrawals");
-  return c.body(null, 204);
+  // El ESP32 muestra este nivel en su LCD: así pantalla y app usan la misma calibración.
+  const res: DeviceTelemetryResponse = { percent: level?.percent ?? null, volumeL: level?.volumeL ?? null };
+  return c.json(res, 200);
 });
 
 /** Eventos de la válvula: ACK/NAK de órdenes, progreso y cierre. */
